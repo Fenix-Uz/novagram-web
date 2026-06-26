@@ -41,6 +41,10 @@ export function selectShouldHideReadMarks<T extends GlobalState>(global: T) {
   return global.settings.byKey.shouldHideReadMarks;
 }
 
+export function selectIsGhostModeActive<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.isGhostModeEnabled);
+}
+
 export function selectSettingsKeys<T extends GlobalState>(global: T) {
   return global.settings.byKey;
 }

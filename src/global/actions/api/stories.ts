@@ -28,6 +28,7 @@ import {
 import { updateTabState } from '../../reducers/tabs';
 import {
   selectIsCurrentUserFrozen,
+  selectIsGhostModeActive,
   selectPeer, selectPeerStories, selectPeerStory,
   selectPinnedStories, selectTabState,
 } from '../../selectors';
@@ -166,12 +167,18 @@ addActionHandler('viewStory', async (global, actions, payload): Promise<void> =>
 
   const serverTime = getServerTime();
 
-  if (story.expireDate < serverTime && story.isInProfile) {
+  if (story.expireDate < serverTime && story.isInProfile && !selectIsGhostModeActive(global)) {
     void callApi('viewStory', { peer, storyId });
   }
 
   const isUnread = (global.stories.byPeerId[peerId].lastReadId || 0) < story.id;
   if (!isUnread) {
+    return;
+  }
+
+  if (selectIsGhostModeActive(global)) {
+    global = updateLastReadStoryForPeer(global, peerId, storyId);
+    setGlobal(global);
     return;
   }
 

@@ -140,6 +140,7 @@ import {
   selectIsChatWithSelf,
   selectIsCurrentUserFrozen,
   selectIsCurrentUserPremium,
+  selectIsGhostModeActive,
   selectIsMonoforumAdmin,
   selectLanguageCode,
   selectListedIds,
@@ -1295,6 +1296,7 @@ addActionHandler('reportMessages', async (global, actions, payload): Promise<voi
 addActionHandler('sendMessageAction', async (global, actions, payload): Promise<void> => {
   const { action, chatId, threadId } = payload;
   if (global.connectionState !== 'connectionStateReady') return;
+  if (selectIsGhostModeActive(global)) return;
   if (selectIsChatWithSelf(global, chatId)) return;
 
   const chat = selectChat(global, chatId)!;
@@ -1334,11 +1336,13 @@ addActionHandler('markMessageListRead', (global, actions, payload): ActionReturn
     return undefined;
   }
 
-  runDebouncedForMarkRead(() => {
-    void callApi('markMessageListRead', {
-      chat, threadId, maxId,
+  if (!selectIsGhostModeActive(global)) {
+    runDebouncedForMarkRead(() => {
+      void callApi('markMessageListRead', {
+        chat, threadId, maxId,
+      });
     });
-  });
+  }
 
   if (chatId === SERVICE_NOTIFICATIONS_USER_ID) {
     global = {
@@ -1377,6 +1381,8 @@ addActionHandler('markMessagesRead', (global, actions, payload): ActionReturnTyp
   if (!chat) {
     return;
   }
+
+  if (selectIsGhostModeActive(global)) return;
 
   void callApi('markMessagesRead', { chat, messageIds });
 });
@@ -2247,11 +2253,15 @@ addActionHandler('loadSponsoredMessages', async (global, actions, payload): Prom
 addActionHandler('viewSponsored', (global, actions, payload): ActionReturnType => {
   const { randomId } = payload;
 
+  if (selectIsGhostModeActive(global)) return;
+
   void callApi('viewSponsoredMessage', { random: randomId });
 });
 
 addActionHandler('clickSponsored', (global, actions, payload): ActionReturnType => {
   const { randomId, isMedia, isFullscreen } = payload;
+
+  if (selectIsGhostModeActive(global)) return;
 
   void callApi('clickSponsoredMessage', {
     random: randomId, isMedia, isFullscreen,
@@ -3104,7 +3114,7 @@ addActionHandler('loadMessageViews', async (global, actions, payload): Promise<v
   const result = await callApi('fetchMessageViews', {
     chat,
     ids,
-    shouldIncrement,
+    shouldIncrement: shouldIncrement && !selectIsGhostModeActive(global),
   });
 
   if (!result) return;

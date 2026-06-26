@@ -28,7 +28,7 @@ import {
 } from '../../reducers';
 import { updateTabState } from '../../reducers/tabs';
 import {
-  selectChat, selectIsCurrentUserFrozen,
+  selectChat, selectIsCurrentUserFrozen, selectIsGhostModeActive,
   selectTabState, selectUser,
 } from '../../selectors';
 import { selectSharedSettings } from '../../selectors/sharedState';
@@ -595,7 +595,7 @@ addActionHandler('setPrivacySettings', async (global, actions, payload): Promise
 
 addActionHandler('updateIsOnline', (global, actions, payload): ActionReturnType => {
   if (global.connectionState !== 'connectionStateReady') return;
-  callApi('updateIsOnline', payload.isOnline);
+  callApi('updateIsOnline', selectIsGhostModeActive(global) ? false : payload.isOnline);
 });
 
 addActionHandler('loadContentSettings', async (global): Promise<void> => {

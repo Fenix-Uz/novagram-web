@@ -50,6 +50,7 @@ import {
   selectDefaultReaction,
   selectIsChatWithSelf,
   selectIsCurrentUserFrozen,
+  selectIsGhostModeActive,
   selectMaxUserReactions,
   selectMessageIdsByGroupId,
   selectPeer,
@@ -573,7 +574,9 @@ addActionHandler('readAllReactions', (global, actions, payload): ActionReturnTyp
   const chat = selectChat(global, chatId);
   if (!chat) return undefined;
 
-  callApi('readAllReactions', { chat, threadId: threadId !== MAIN_THREAD_ID ? threadId : undefined });
+  if (!selectIsGhostModeActive(global)) {
+    callApi('readAllReactions', { chat, threadId: threadId !== MAIN_THREAD_ID ? threadId : undefined });
+  }
 
   global = updateThreadReadState(global, chatId, threadId, {
     unreadReactionsCount: 0,

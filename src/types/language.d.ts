@@ -67,6 +67,9 @@ export interface LangPair {
   'AccDescrVoiceMessage': undefined;
   'BotSettings': undefined;
   'Privacy': undefined;
+  'GhostModeTitle': undefined;
+  'GhostModeEnable': undefined;
+  'GhostModeInfo': undefined;
   'BotHelp': undefined;
   'ContextCopyImage': undefined;
   'ContextCopyMessageLink': undefined;

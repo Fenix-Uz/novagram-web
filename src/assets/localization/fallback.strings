@@ -99,6 +99,9 @@
 "AccDescrVoiceMessage" = "Record voice message";
 "BotSettings" = "Settings";
 "Privacy" = "Privacy Settings";
+"GhostModeTitle" = "Ghost Mode";
+"GhostModeEnable" = "Enable Ghost Mode";
+"GhostModeInfo" = "Read messages, view stories and react without sending read receipts, typing status, or online presence to others. Sending a message still marks that chat as read.";
 "BotHelp" = "Help";
 "ContextCopyImage" = "Copy Image";
 "ContextCopyMessageLink" = "Copy Message Link";
