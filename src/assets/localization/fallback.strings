@@ -102,6 +102,11 @@
 "GhostModeTitle" = "Ghost Mode";
 "GhostModeEnable" = "Enable Ghost Mode";
 "GhostModeInfo" = "Read messages, view stories and react without sending read receipts, typing status, or online presence to others. Sending a message still marks that chat as read.";
+"NovagramAboutSubtitle" = "About & features";
+"NovagramAboutTagline" = "A fast, secure and private messaging app.";
+"NovagramFeatureGhost" = "Ghost Mode — read messages without sending read receipts, typing or online status.";
+"NovagramFeatureAccounts" = "Multiple accounts — stay signed in to up to 10 accounts at once.";
+"NovagramFeatureSync" = "Fast & secure — your chats sync instantly across all your devices.";
 "BotHelp" = "Help";
 "ContextCopyImage" = "Copy Image";
 "ContextCopyMessageLink" = "Copy Message Link";

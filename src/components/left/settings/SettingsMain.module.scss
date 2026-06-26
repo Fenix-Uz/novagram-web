@@ -20,3 +20,9 @@
     margin-inline-end: calc(min(var(--scrollbar-width) - 1rem, 0px));
   }
 }
+
+.brandLogo {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 22%;
+}

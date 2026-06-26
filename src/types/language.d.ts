@@ -70,6 +70,11 @@ export interface LangPair {
   'GhostModeTitle': undefined;
   'GhostModeEnable': undefined;
   'GhostModeInfo': undefined;
+  'NovagramAboutSubtitle': undefined;
+  'NovagramAboutTagline': undefined;
+  'NovagramFeatureGhost': undefined;
+  'NovagramFeatureAccounts': undefined;
+  'NovagramFeatureSync': undefined;
   'BotHelp': undefined;
   'ContextCopyImage': undefined;
   'ContextCopyMessageLink': undefined;

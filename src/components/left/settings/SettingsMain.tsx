@@ -4,7 +4,7 @@ import { getActions, withGlobal } from '../../../global';
 
 import { SettingsScreens } from '../../../types';
 
-import { FAQ_URL, PRIVACY_URL } from '../../../config';
+import { APP_NAME, FAQ_URL, PRIVACY_URL } from '../../../config';
 import buildClassName from '../../../util/buildClassName';
 
 import useFlag from '../../../hooks/useFlag';
@@ -17,8 +17,11 @@ import ProfileInfo from '../../common/profile/ProfileInfo';
 import Island from '../../gili/layout/Island';
 import ConfirmDialog from '../../ui/ConfirmDialog';
 import ListItem from '../../ui/ListItem';
+import AboutNovagram from './AboutNovagram';
 
 import styles from './SettingsMain.module.scss';
+
+import novagramLogoPath from '../../../assets/novagram-logo.png';
 
 type OwnProps = {
   isActive?: boolean;
@@ -44,6 +47,7 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
   } = getActions();
 
   const [isSupportDialogOpen, openSupportDialog, closeSupportDialog] = useFlag(false);
+  const [isAboutOpen, openAbout, closeAbout] = useFlag(false);
 
   const lang = useLang();
 
@@ -82,6 +86,17 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
         )}
       </div>
       <div className={styles.menuSection}>
+        <Island>
+          <ListItem
+            leftElement={<img src={novagramLogoPath} alt="" className={styles.brandLogo} />}
+            onClick={openAbout}
+          >
+            <div className="multiline-item full-size">
+              <span className="title">{APP_NAME}</span>
+              <span className="subtitle">{lang('NovagramAboutSubtitle')}</span>
+            </div>
+          </ListItem>
+        </Island>
         <Island>
           <ListItem
             icon="settings"
@@ -181,6 +196,7 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
         confirmHandler={handleOpenSupport}
         onClose={closeSupportDialog}
       />
+      <AboutNovagram isOpen={isAboutOpen} onClose={closeAbout} />
     </div>
   );
 };
