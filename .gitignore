@@ -12,3 +12,7 @@ dev/perf/screenshot*
 .github/workflows/*
 !.github/workflows/package-and-publish.yml
 dist
+
+# Personal notes & private deploy docs — contain secrets, never commit
+DEVOPS_DEPLOY.md
+REBRANDING_PLAN.md
