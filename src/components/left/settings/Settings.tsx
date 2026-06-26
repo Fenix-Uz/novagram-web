@@ -31,6 +31,7 @@ import SettingsHeader from './SettingsHeader';
 import SettingsLanguage from './SettingsLanguage';
 import SettingsMain from './SettingsMain';
 import SettingsNotifications from './SettingsNotifications';
+import SettingsNovagramPro from './SettingsNovagramPro';
 import SettingsPasskeys from './SettingsPasskeys';
 import SettingsPerformance from './SettingsPerformance';
 import SettingsPrivacy from './SettingsPrivacy';
@@ -284,6 +285,10 @@ const Settings: FC<OwnProps> = ({
       case SettingsScreens.DataStorage:
         return (
           <SettingsDataStorage isActive={isScreenActive} onReset={handleReset} />
+        );
+      case SettingsScreens.NovagramPro:
+        return (
+          <SettingsNovagramPro isActive={isScreenActive} onReset={handleReset} />
         );
       case SettingsScreens.Privacy:
         return (

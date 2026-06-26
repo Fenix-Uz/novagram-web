@@ -43,7 +43,6 @@ type StateProps = {
   shouldNewNonContactPeersRequirePremium?: boolean;
   shouldChargeForMessages: boolean;
   canDisplayChatInTitle?: boolean;
-  isGhostModeEnabled?: boolean;
   isCurrentUserFrozen?: boolean;
   needAgeVideoVerification?: boolean;
   privacy: GlobalState['settings']['privacy'];
@@ -70,7 +69,6 @@ const SettingsPrivacy = ({
   shouldNewNonContactPeersRequirePremium,
   shouldChargeForMessages,
   canDisplayChatInTitle,
-  isGhostModeEnabled,
   canSetPasscode,
   needAgeVideoVerification,
   privacy,
@@ -87,7 +85,6 @@ const SettingsPrivacy = ({
     updateGlobalPrivacySettings,
     loadWebAuthorizations,
     setSharedSettingOption,
-    setSettingOption,
     openSettingsScreen,
     loadAccountDaysTtl,
     openAgeVerificationModal,
@@ -123,10 +120,6 @@ const SettingsPrivacy = ({
     updateGlobalPrivacySettings({
       shouldArchiveAndMuteNewNonContact: isEnabled,
     });
-  });
-
-  const handleGhostModeChange = useLastCallback((isChecked: boolean) => {
-    setSettingOption({ isGhostModeEnabled: isChecked });
   });
 
   const handleChatInTitleChange = useLastCallback((isChecked: boolean) => {
@@ -458,18 +451,6 @@ const SettingsPrivacy = ({
       )}
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
-        {lang('GhostModeTitle')}
-      </IslandTitle>
-      <Island>
-        <Checkbox
-          label={lang('GhostModeEnable')}
-          subLabel={lang('GhostModeInfo')}
-          checked={Boolean(isGhostModeEnabled)}
-          onCheck={handleGhostModeChange}
-        />
-      </Island>
-
-      <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
         {oldLang('lng_settings_window_system')}
       </IslandTitle>
       <Island>
@@ -504,7 +485,7 @@ export default memo(withGlobal<OwnProps>(
       settings: {
         byKey: {
           hasPassword, isSensitiveEnabled, canChangeSensitive, shouldArchiveAndMuteNewNonContact,
-          shouldNewNonContactPeersRequirePremium, nonContactPeersPaidStars, isGhostModeEnabled,
+          shouldNewNonContactPeersRequirePremium, nonContactPeersPaidStars,
         },
         privacy,
         accountDaysTtl,
@@ -537,7 +518,6 @@ export default memo(withGlobal<OwnProps>(
       needAgeVideoVerification: Boolean(appConfig.needAgeVideoVerification),
       privacy,
       canDisplayChatInTitle,
-      isGhostModeEnabled,
       canSetPasscode: selectCanSetPasscode(global),
       isCurrentUserFrozen,
       accountDaysTtl,

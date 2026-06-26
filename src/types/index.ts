@@ -282,6 +282,7 @@ export enum SettingsScreens {
   DoNotTranslate,
   FoldersShare,
   Passkeys,
+  NovagramPro,
 }
 
 export type StickerSetOrReactionsSetOrRecent = Pick<ApiStickerSet, (

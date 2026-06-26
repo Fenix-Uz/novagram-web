@@ -4,7 +4,7 @@ import { getActions, withGlobal } from '../../../global';
 
 import { SettingsScreens } from '../../../types';
 
-import { APP_NAME, FAQ_URL, PRIVACY_URL } from '../../../config';
+import { FAQ_URL, PRIVACY_URL } from '../../../config';
 import buildClassName from '../../../util/buildClassName';
 
 import useFlag from '../../../hooks/useFlag';
@@ -17,7 +17,6 @@ import ProfileInfo from '../../common/profile/ProfileInfo';
 import Island from '../../gili/layout/Island';
 import ConfirmDialog from '../../ui/ConfirmDialog';
 import ListItem from '../../ui/ListItem';
-import AboutNovagram from './AboutNovagram';
 
 import styles from './SettingsMain.module.scss';
 
@@ -47,7 +46,6 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
   } = getActions();
 
   const [isSupportDialogOpen, openSupportDialog, closeSupportDialog] = useFlag(false);
-  const [isAboutOpen, openAbout, closeAbout] = useFlag(false);
 
   const lang = useLang();
 
@@ -89,11 +87,11 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
         <Island>
           <ListItem
             leftElement={<img src={novagramLogoPath} alt="" className={styles.brandLogo} />}
-            onClick={openAbout}
+            onClick={() => openSettingsScreen({ screen: SettingsScreens.NovagramPro })}
           >
             <div className="multiline-item full-size">
-              <span className="title">{APP_NAME}</span>
-              <span className="subtitle">{lang('NovagramAboutSubtitle')}</span>
+              <span className="title">{lang('NovagramPro')}</span>
+              <span className="subtitle">{lang('NovagramProSubtitle')}</span>
             </div>
           </ListItem>
         </Island>
@@ -196,7 +194,6 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
         confirmHandler={handleOpenSupport}
         onClose={closeSupportDialog}
       />
-      <AboutNovagram isOpen={isAboutOpen} onClose={closeAbout} />
     </div>
   );
 };

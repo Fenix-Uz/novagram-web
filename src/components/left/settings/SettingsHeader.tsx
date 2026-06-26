@@ -93,6 +93,8 @@ const SettingsHeader: FC<OwnProps> = ({
         return <h3>{oldLang('Notifications')}</h3>;
       case SettingsScreens.DataStorage:
         return <h3>{oldLang('DataSettings')}</h3>;
+      case SettingsScreens.NovagramPro:
+        return <h3>{lang('NovagramPro')}</h3>;
       case SettingsScreens.Privacy:
         return <h3>{oldLang('PrivacySettings')}</h3>;
       case SettingsScreens.Language:
