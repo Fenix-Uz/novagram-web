@@ -12,7 +12,7 @@ import packageJson from './package.json' with { type: 'json' };
 
 const DIR_NAME = dirname(fileURLToPath(import.meta.url));
 const CHANGELOG_PATH = resolve(DIR_NAME, 'src/versionNotification.txt');
-const PRODUCTION_URL = 'https://web.telegram.org/a';
+const PRODUCTION_URL = 'https://web.novagram.org/a';
 
 const { version: APP_VERSION } = packageJson;
 const BUNDLE_STATS_OUT_DIR = 'bundle-stats';

@@ -2,25 +2,16 @@ import type { FC } from '../../../lib/teact/teact';
 import { memo, useEffect } from '../../../lib/teact/teact';
 import { getActions, withGlobal } from '../../../global';
 
-import type { ApiStarsAmount, ApiTonAmount } from '../../../api/types';
 import { SettingsScreens } from '../../../types';
 
-import { FAQ_URL, PRIVACY_URL, TON_CURRENCY_CODE } from '../../../config';
-import { formatStarsAmount } from '../../../global/helpers/payments';
-import {
-  selectIsGiveawayGiftsPurchaseAvailable,
-  selectIsPremiumPurchaseBlocked,
-} from '../../../global/selectors';
+import { FAQ_URL, PRIVACY_URL } from '../../../config';
 import buildClassName from '../../../util/buildClassName';
-import { convertCurrencyFromBaseUnit } from '../../../util/formatCurrency';
 
 import useFlag from '../../../hooks/useFlag';
 import useHistoryBack from '../../../hooks/useHistoryBack';
 import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
 
-import GramIcon from '../../common/icons/GramIcon';
-import StarIcon from '../../common/icons/StarIcon';
 import ChatExtra from '../../common/profile/ChatExtra';
 import ProfileInfo from '../../common/profile/ProfileInfo';
 import Island from '../../gili/layout/Island';
@@ -37,29 +28,18 @@ type OwnProps = {
 type StateProps = {
   sessionCount: number;
   currentUserId?: string;
-  canBuyPremium?: boolean;
-  isGiveawayAvailable?: boolean;
-  starsBalance?: ApiStarsAmount;
-  tonBalance?: ApiTonAmount;
 };
 
 const SettingsMain: FC<OwnProps & StateProps> = ({
   isActive,
   currentUserId,
   sessionCount,
-  canBuyPremium,
-  isGiveawayAvailable,
-  starsBalance,
-  tonBalance,
   onReset,
 }) => {
   const {
     loadMoreProfilePhotos,
-    openPremiumModal,
     openSupportChat,
     openUrl,
-    openGiftRecipientPicker,
-    openStarsBalanceModal,
     openSettingsScreen,
   } = getActions();
 
@@ -170,50 +150,6 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
           </ListItem>
         </Island>
         <Island>
-          {canBuyPremium && (
-            <ListItem
-              leftElement={<StarIcon className="icon ListItem-main-icon" type="premium" size="big" />}
-              narrow
-              onClick={() => openPremiumModal()}
-            >
-              {lang('TelegramPremium')}
-            </ListItem>
-          )}
-          <ListItem
-            leftElement={<StarIcon className="icon ListItem-main-icon" type="gold" size="big" />}
-            narrow
-            onClick={() => openStarsBalanceModal({})}
-          >
-            {lang('MenuStars')}
-            {Boolean(starsBalance) && (
-              <span className="settings-item__current-value">
-                {formatStarsAmount(lang, starsBalance)}
-              </span>
-            )}
-          </ListItem>
-          <ListItem
-            leftElement={<GramIcon isAppIcon className="ListItem-main-icon" />}
-            narrow
-            onClick={() => openStarsBalanceModal({ currency: TON_CURRENCY_CODE })}
-          >
-            {lang('MenuGram')}
-            {Boolean(tonBalance) && (
-              <span className="settings-item__current-value">
-                {convertCurrencyFromBaseUnit(tonBalance.amount, tonBalance.currency)}
-              </span>
-            )}
-          </ListItem>
-          {isGiveawayAvailable && (
-            <ListItem
-              icon="gift"
-              narrow
-              onClick={() => openGiftRecipientPicker()}
-            >
-              {lang('MenuSendGift')}
-            </ListItem>
-          )}
-        </Island>
-        <Island>
           <ListItem
             icon="ask-support"
             narrow
@@ -252,17 +188,10 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
 export default memo(withGlobal<OwnProps>(
   (global): Complete<StateProps> => {
     const { currentUserId } = global;
-    const isGiveawayAvailable = selectIsGiveawayGiftsPurchaseAvailable(global);
-    const starsBalance = global.stars?.balance;
-    const tonBalance = global.ton?.balance;
 
     return {
       sessionCount: global.activeSessions.orderedHashes.length,
       currentUserId,
-      canBuyPremium: !selectIsPremiumPurchaseBlocked(global),
-      isGiveawayAvailable,
-      starsBalance,
-      tonBalance,
     };
   },
 )(SettingsMain));

@@ -34,7 +34,7 @@
   }
 
   #logo {
-    background: url("../../assets/telegram-logo.svg") center no-repeat;
+    background: url("../../assets/novagram-logo.png") center no-repeat;
     background-size: 100%;
   }
 
@@ -176,9 +176,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
 
-    border-radius: 50%;
-
-    background-color: var(--color-telegram-blue);
+    border-radius: 22%;
   }
 
   .qr-container {
