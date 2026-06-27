@@ -16,3 +16,7 @@ dist
 # Personal notes & private deploy docs — contain secrets, never commit
 DEVOPS_DEPLOY.md
 REBRANDING_PLAN.md
+
+# Local QA / browser-automation artifacts
+.playwright-mcp/
+.qa-results/

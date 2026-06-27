@@ -1,10 +1,12 @@
 import '../../global/actions/initial';
 
+import { APP_REVISION } from 'virtual:git-info';
 import { memo } from '../../lib/teact/teact';
 import { getActions, withGlobal } from '../../global';
 
 import type { GlobalState } from '../../global/types';
 
+import { APP_NAME, DEBUG, IS_BETA } from '../../config';
 import { IS_TAURI } from '../../util/browser/globalEnvironment';
 import { IS_MAC_OS, PLATFORM_ENV } from '../../util/browser/windowEnvironment';
 
@@ -87,15 +89,20 @@ const Auth = ({
     }
   }
 
+  const versionString = IS_BETA ? `${APP_VERSION} Beta (${APP_REVISION})` : (DEBUG ? APP_REVISION : APP_VERSION);
+
   return (
-    <Transition
-      activeKey={getActiveKey()}
-      name="fade"
-      className="Auth"
-      data-tauri-drag-region={IS_TAURI && IS_MAC_OS ? true : undefined}
-    >
-      {getScreen()}
-    </Transition>
+    <>
+      <Transition
+        activeKey={getActiveKey()}
+        name="fade"
+        className="Auth"
+        data-tauri-drag-region={IS_TAURI && IS_MAC_OS ? true : undefined}
+      >
+        {getScreen()}
+      </Transition>
+      <div className="auth-app-version">{`${APP_NAME} ${versionString}`}</div>
+    </>
   );
 };
 
