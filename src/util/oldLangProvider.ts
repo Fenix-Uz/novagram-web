@@ -8,6 +8,7 @@ import {
 } from '../config';
 import { selectSharedSettings } from '../global/selectors/sharedState';
 import { callApi } from '../api/gramjs';
+import { replaceBrandName } from './localization/replaceBrandName';
 import * as cacheApi from './cacheApi';
 import { createCallbackManager } from './callbacks';
 import { loadAndChangeLanguage } from './localization';
@@ -255,13 +256,15 @@ function processTranslation(
     return parts[parts.length - 1];
   }
 
+  const brandedTemplate = replaceBrandName(template);
+
   if (value !== undefined) {
     const formattedValue = format === 'i' ? formatInteger(value) : value;
-    const result = processTemplate(template, formattedValue);
+    const result = processTemplate(brandedTemplate, formattedValue);
     const cacheValue = Array.isArray(value) ? JSON.stringify(value) : value;
     cache.set(`${key}_${cacheValue}_${format}${pluralValue ? `_${pluralValue}` : ''}`, result);
     return result;
   }
 
-  return template;
+  return brandedTemplate;
 }

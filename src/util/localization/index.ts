@@ -37,6 +37,7 @@ import { omit, unique } from '../iteratees';
 import { replaceInStringsWithTeact } from '../replaceWithTeact';
 import { fastRaf } from '../schedulers';
 import { resetDateFormatCache } from './dateFormat';
+import { replaceBrandName } from './replaceBrandName';
 
 import Deferred from '../Deferred';
 import LimitedMap from '../primitives/LimitedMap';
@@ -384,7 +385,7 @@ function getString(langKey: LangKey, count: number) {
     ? (langPackStringValue[pluralSuffix] || langPackStringValue.other)
     : langPackStringValue;
 
-  return string;
+  return replaceBrandName(string);
 }
 
 function processTranslation(
