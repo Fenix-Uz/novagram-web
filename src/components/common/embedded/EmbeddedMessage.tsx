@@ -110,7 +110,8 @@ const EmbeddedMessage = ({
   const isQuote = Boolean(replyInfo?.type === 'message' && replyInfo.isQuote);
   const replyForwardInfo = replyInfo?.type === 'message' ? replyInfo.replyFrom : undefined;
 
-  const shouldTranslate = message && isMessageTranslatable(message);
+  // Voice transcription translation is rendered only in the full message view, never in reply previews
+  const shouldTranslate = message && isMessageTranslatable(message) && !message.content.voice;
   const { translatedText } = useMessageTranslation(
     chatTranslations, message?.chatId, shouldTranslate ? message?.id : undefined,
     requestedChatTranslationLanguage, requestedChatTranslationTone,

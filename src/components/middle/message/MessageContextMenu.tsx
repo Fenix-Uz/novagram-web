@@ -78,6 +78,7 @@ type OwnProps = {
   canShowReactionList?: boolean;
   canBuyPremium?: boolean;
   canEdit?: boolean;
+  canShowEditHistory?: boolean;
   canAppendTodoList?: boolean;
   canForward?: boolean;
   canFaveSticker?: boolean;
@@ -108,6 +109,7 @@ type OwnProps = {
   onReply?: NoneToVoidFunction;
   onOpenThread?: VoidFunction;
   onEdit?: NoneToVoidFunction;
+  onShowEditHistory?: NoneToVoidFunction;
   onAppendTodoList?: NoneToVoidFunction;
   onPin?: NoneToVoidFunction;
   onUnpin?: NoneToVoidFunction;
@@ -170,6 +172,7 @@ const MessageContextMenu: FC<OwnProps> = ({
   canReply,
   canQuote,
   canEdit,
+  canShowEditHistory,
   canAppendTodoList,
   noReplies,
   canPin,
@@ -205,6 +208,7 @@ const MessageContextMenu: FC<OwnProps> = ({
   onReply,
   onOpenThread,
   onEdit,
+  onShowEditHistory,
   onAppendTodoList,
   onPin,
   onUnpin,
@@ -590,6 +594,11 @@ const MessageContextMenu: FC<OwnProps> = ({
           <LastEditTimeMenuItem
             message={message}
           />
+        )}
+        {canShowEditHistory && (
+          <MenuItem icon="recent" onClick={onShowEditHistory}>
+            {lang('EditHistoryTitle')}
+          </MenuItem>
         )}
         {noForwardsNotice && (
           <MenuItem disabled withWrap className="no-forwards-notice">

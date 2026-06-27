@@ -42,7 +42,9 @@ import buildClassName from '../../util/buildClassName';
 import buildStyle from '../../util/buildStyle';
 import { waitForTransitionEnd } from '../../util/cssAnimationEndListeners';
 import { processDeepLink } from '../../util/deeplink';
+import { shouldShowFirstLaunchTips } from '../../util/firstLaunchTips';
 import { Bundles, loadBundle } from '../../util/moduleLoader';
+import { countNovagramAccount, countNovagramDevice } from '../../util/novagramAnalytics';
 import { parseInitialLocationHash, parseLocationHash } from '../../util/routing';
 import updateIcon from '../../util/updateIcon';
 
@@ -280,6 +282,7 @@ const Main = ({
     loadGiftAuction,
     loadPromoData,
     loadActiveGiftAuctions,
+    openFirstLaunchTipsModal,
   } = getActions();
 
   if (DEBUG && !DEBUG_isLogged) {
@@ -372,6 +375,22 @@ const Main = ({
       loadActiveGiftAuctions();
     }
   }, [isMasterTab, isSynced, isAppConfigLoaded, isAccountFrozen]);
+
+  // Show first-launch onboarding tips once per account
+  useEffect(() => {
+    if (!isMasterTab || !isSynced || !isAppConfigLoaded || !currentUserId || isAccountFrozen) return;
+    if (!shouldShowFirstLaunchTips(currentUserId)) return;
+
+    openFirstLaunchTipsModal();
+  }, [isMasterTab, isSynced, isAppConfigLoaded, currentUserId, isAccountFrozen]);
+
+  // Count this device and account toward the shared Novagram analytics once
+  useEffect(() => {
+    if (!isMasterTab || !isSynced || !currentUserId || isAccountFrozen) return;
+
+    void countNovagramDevice();
+    void countNovagramAccount(currentUserId);
+  }, [isMasterTab, isSynced, currentUserId, isAccountFrozen]);
 
   // Initial Premium API calls
   useEffect(() => {

@@ -94,6 +94,7 @@ import useShowTransition from '../../../hooks/useShowTransition';
 import PinMessageModal from '../../common/PinMessageModal.async';
 import ConfirmDialog from '../../ui/ConfirmDialog';
 import MessageContextMenu from './MessageContextMenu';
+import MessageEditHistoryModal from './MessageEditHistoryModal';
 
 export type OwnProps = {
   isOpen: boolean;
@@ -303,6 +304,7 @@ const ContextMenuContainer: FC<OwnProps & StateProps> = ({
   });
   const [isMenuOpen, setIsMenuOpen] = useState(true);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [isEditHistoryModalOpen, setIsEditHistoryModalOpen] = useState(false);
   const [isClosePollDialogOpen, openClosePollDialog, closeClosePollDialog] = useFlag();
   const [selectionQuoteOffset, setSelectionQuoteOffset] = useState(UNQUOTABLE_OFFSET);
   const [requestCalendar, calendar] = useSchedule(
@@ -438,6 +440,16 @@ const ContextMenuContainer: FC<OwnProps & StateProps> = ({
 
   const closePinModal = useLastCallback(() => {
     setIsPinModalOpen(false);
+    onClose();
+  });
+
+  const handleShowEditHistory = useLastCallback(() => {
+    setIsMenuOpen(false);
+    setIsEditHistoryModalOpen(true);
+  });
+
+  const closeEditHistoryModal = useLastCallback(() => {
+    setIsEditHistoryModalOpen(false);
     onClose();
   });
 
@@ -744,6 +756,7 @@ const ContextMenuContainer: FC<OwnProps & StateProps> = ({
         repliesThreadInfo={repliesThreadInfo}
         canUnpin={canUnpin}
         canEdit={canEdit}
+        canShowEditHistory={Boolean(message.editHistory?.length)}
         canAppendTodoList={canAppendTodoList}
         canForward={canForward}
         canFaveSticker={canFaveSticker}
@@ -775,6 +788,7 @@ const ContextMenuContainer: FC<OwnProps & StateProps> = ({
         onOpenThread={handleOpenThread}
         onReply={handleReply}
         onEdit={handleEdit}
+        onShowEditHistory={handleShowEditHistory}
         onAppendTodoList={handleAppendTodoList}
         onPin={handlePin}
         onUnpin={handleUnpin}
@@ -813,6 +827,11 @@ const ContextMenuContainer: FC<OwnProps & StateProps> = ({
         messageId={message.id}
         chatId={message.chatId}
         onClose={closePinModal}
+      />
+      <MessageEditHistoryModal
+        isOpen={isEditHistoryModalOpen}
+        message={message}
+        onClose={closeEditHistoryModal}
       />
       <ConfirmDialog
         isOpen={isClosePollDialogOpen}

@@ -315,6 +315,10 @@ function unsafeMigrateCache(cached: GlobalState, initialState: GlobalState) {
     cached.chats.notifyExceptionById = initialState.chats.notifyExceptionById;
   }
 
+  if (!cached.chats.perChatLockIds) {
+    cached.chats.perChatLockIds = initialState.chats.perChatLockIds;
+  }
+
   if (!cached.sharedState) {
     cached.sharedState = initialState.sharedState;
     cached.sharedState.settings = {
@@ -649,6 +653,8 @@ function reduceChats<T extends GlobalState>(global: T): GlobalState['chats'] {
     similarBotsById: {},
     isFullyLoaded: {},
     notifyExceptionById: pickTruthy(global.chats.notifyExceptionById, idsToSave),
+    // Persist all locks (tiny map), so a locked chat keeps its lock even if it falls out of the cached list
+    perChatLockIds: global.chats.perChatLockIds,
     loadingParameters: INITIAL_GLOBAL_STATE.chats.loadingParameters,
     byId: pickTruthy(global.chats.byId, idsToSave),
     fullInfoById: pickTruthy(global.chats.fullInfoById, idsToSave),

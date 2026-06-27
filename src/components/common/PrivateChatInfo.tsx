@@ -9,16 +9,18 @@ import type { IconName } from '../../types/icons';
 import { MediaViewerOrigin } from '../../types';
 
 import {
-  getMainUsername, getUserStatus, isSystemBot, isUserOnline,
+  getMainUsername, getUserStatus, isSystemBot, isUserBot, isUserOnline,
 } from '../../global/helpers';
 import {
   selectChatMessages,
+  selectShouldWarnAboutForeignUsers,
   selectTopic,
   selectUser,
   selectUserStatus,
 } from '../../global/selectors';
 import { selectThreadMessagesCount } from '../../global/selectors/threads';
 import buildClassName from '../../util/buildClassName';
+import { arePhoneNumbersFromDifferentCountries } from '../../util/foreignUserCountryCode';
 import { hasRank } from './helpers/chatMember';
 import { REM } from './helpers/mediaDimensions';
 import renderText from './helpers/renderText';
@@ -37,6 +39,8 @@ import Icon from './icons/Icon';
 import RankBadge from './RankBadge';
 import TopicIcon from './TopicIcon';
 import TypingStatus from './TypingStatus';
+
+import styles from './PrivateChatInfo.module.scss';
 
 const TOPIC_ICON_SIZE = 2.5 * REM;
 
@@ -91,6 +95,7 @@ type StateProps = {
   isSynced?: boolean;
   topic?: ApiTopic;
   messagesCount?: number;
+  shouldWarnAboutForeignUsers?: boolean;
 };
 
 const UPDATE_INTERVAL = 1000 * 60; // 1 min
@@ -123,6 +128,7 @@ const PrivateChatInfo = ({
   isSavedMessages,
   isSavedDialog,
   areMessagesLoaded,
+  shouldWarnAboutForeignUsers,
   chatMember,
   chatMemberOriginId,
   ripple,
@@ -243,6 +249,42 @@ const PrivateChatInfo = ({
     );
   }
 
+  function renderForeignUserWarning() {
+    // Only the active chat header passes `withFullInfo`, so the warning stays out of chat-list and search rows
+    if (!shouldWarnAboutForeignUsers || !withFullInfo || !user || !self) {
+      return undefined;
+    }
+
+    if (user.isSelf || isUserBot(user) || isSystemBot(user.id)) {
+      return undefined;
+    }
+
+    if (!arePhoneNumbersFromDifferentCountries(self.phoneNumber, user.phoneNumber)) {
+      return undefined;
+    }
+
+    return (
+      <span className={styles.warning} dir="auto" title={lang('ForeignUserWarningTooltip')}>
+        <Icon className={buildClassName(styles.icon, 'in-text-icon')} name="warning" />
+        {lang('ForeignUserWarning')}
+      </span>
+    );
+  }
+
+  // The warning reuses the single status row instead of adding a third line that would overflow the fixed-height header
+  function renderStatusRow() {
+    const foreignUserWarning = renderForeignUserWarning();
+    if (foreignUserWarning) {
+      return foreignUserWarning;
+    }
+
+    if (status || (!isSavedMessages && !noStatusOrTyping)) {
+      return renderStatusOrTyping();
+    }
+
+    return undefined;
+  }
+
   function renderNameTitle() {
     if (isTopic) {
       return (
@@ -328,7 +370,7 @@ const PrivateChatInfo = ({
       )}
       <div className="info">
         {renderNameTitle()}
-        {(status || (!isSavedMessages && !noStatusOrTyping)) && renderStatusOrTyping()}
+        {renderStatusRow()}
       </div>
       {ripple && <RippleEffect />}
       {rightElement}
@@ -363,6 +405,7 @@ export default memo(withGlobal<OwnProps>(
       isSynced,
       topic,
       messagesCount,
+      shouldWarnAboutForeignUsers: selectShouldWarnAboutForeignUsers(global),
     };
   },
 )(PrivateChatInfo));

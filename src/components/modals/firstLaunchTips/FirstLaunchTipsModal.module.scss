@@ -1,0 +1,58 @@
+.root {
+  :global(.modal-dialog) {
+    max-width: 25rem;
+  }
+}
+
+.content {
+  padding: 0.5rem 0;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.subtitle {
+  margin: 0 0 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  text-align: start;
+}
+
+.tip {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.tipIcon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+
+  font-size: 1.25rem;
+  color: var(--color-white);
+
+  background-color: var(--accent-color);
+}
+
+.tipText {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  color: var(--color-text);
+}

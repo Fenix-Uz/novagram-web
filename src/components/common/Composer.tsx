@@ -98,6 +98,7 @@ import {
   selectPerformanceSettingsValue,
   selectRequestedDraft,
   selectRequestedDraftFiles,
+  selectShouldEnableSpeechToText,
   selectTabState,
   selectTheme,
   selectTopicFromMessage,
@@ -113,6 +114,7 @@ import {
   selectEditingScheduledDraft,
   selectNoWebPage,
 } from '../../global/selectors/threads';
+import { IS_SPEECH_TO_TEXT_SUPPORTED } from '../../util/browser/speechRecognition';
 import { IS_IOS, IS_VOICE_RECORDING_SUPPORTED } from '../../util/browser/windowEnvironment';
 import buildClassName from '../../util/buildClassName';
 import { formatMediaDuration, formatVoiceRecordDuration } from '../../util/dates/oldDateFormat';
@@ -190,6 +192,7 @@ import InlineBotTooltip from '../middle/composer/InlineBotTooltip.async';
 import MentionTooltip from '../middle/composer/MentionTooltip.async';
 import MessageInput from '../middle/composer/MessageInput';
 import SendAsMenu from '../middle/composer/SendAsMenu.async';
+import SpeechToTextButton from '../middle/composer/SpeechToTextButton';
 import StickerTooltip from '../middle/composer/StickerTooltip.async';
 import SymbolMenuButton from '../middle/composer/SymbolMenuButton';
 import ToDoListModal from '../middle/composer/ToDoListModal.async';
@@ -267,6 +270,7 @@ type StateProps = {
   contentToBeScheduled?: TabState['contentToBeScheduled'];
   shouldSuggestStickers?: boolean;
   shouldSuggestCustomEmoji?: boolean;
+  shouldEnableSpeechToText?: boolean;
   baseEmojiKeywords?: Record<string, string[]>;
   emojiKeywords?: Record<string, string[]>;
   topInlineBotIds?: string[];
@@ -396,6 +400,7 @@ const Composer = ({
   contentToBeScheduled,
   shouldSuggestStickers,
   shouldSuggestCustomEmoji,
+  shouldEnableSpeechToText,
   baseEmojiKeywords,
   emojiKeywords,
   recentEmojis,
@@ -2091,6 +2096,8 @@ const Composer = ({
   const shouldRenderPaidBadge = Boolean(paidMessagesStars && mainButtonState === MainButtonState.Send);
   const prevShouldRenderPaidBadge = usePrevious(shouldRenderPaidBadge);
 
+  const isSttButtonVisible = IS_SPEECH_TO_TEXT_SUPPORTED && shouldEnableSpeechToText && !isComposerBlocked;
+
   return (
     <div className={fullClassName}>
       {isInMessageList && canAttachMedia && isReady && (
@@ -2246,7 +2253,10 @@ const Composer = ({
             />
           </>
         )}
-        <div className={buildClassName('message-input-wrapper', peerColorClass)} style={peerColorStyle}>
+        <div
+          className={buildClassName('message-input-wrapper', peerColorClass, isSttButtonVisible && 'with-stt-button')}
+          style={peerColorStyle}
+        >
           {isInMessageList && (
             <>
               {withBotMenuButton && (
@@ -2329,6 +2339,9 @@ const Composer = ({
             tabIndex={shouldShowAiButton && !hasAttachments ? 0 : -1}
             onClick={handleOpenAiEditor}
           />
+          {isSttButtonVisible && (
+            <SpeechToTextButton onTextDictated={insertTextAndUpdateCursor} />
+          )}
           <MessageInput
             ref={inputRef}
             id={inputId}
@@ -2793,6 +2806,7 @@ export default memo(withGlobal<OwnProps>(
       contentToBeScheduled: tabState.contentToBeScheduled,
       shouldSuggestStickers,
       shouldSuggestCustomEmoji,
+      shouldEnableSpeechToText: selectShouldEnableSpeechToText(global),
       shouldUpdateStickerSetOrder,
       recentEmojis: global.recentEmojis,
       baseEmojiKeywords: baseEmojiKeywords?.keywords,

@@ -24,6 +24,7 @@ export { default as BoostModal } from '../components/modals/boost/BoostModal';
 export { default as GiftCodeModal } from '../components/modals/giftcode/GiftCodeModal';
 export { default as DeleteAccountModal } from '../components/modals/deleteAccount/DeleteAccountModal';
 export { default as AgeVerificationModal } from '../components/modals/ageVerification/AgeVerificationModal';
+export { default as FirstLaunchTipsModal } from '../components/modals/firstLaunchTips/FirstLaunchTipsModal';
 export { default as ChatlistModal } from '../components/modals/chatlist/ChatlistModal';
 export { default as ChatInviteModal } from '../components/modals/chatInvite/ChatInviteModal';
 export { default as PasskeyModal } from '../components/modals/passkey/PasskeyModal';
@@ -122,3 +123,4 @@ export { default as LeaveGroupModal } from '../components/modals/leaveGroup/Leav
 export { default as TwoFaCheckModal } from '../components/modals/twoFaCheck/TwoFaCheckModal';
 export { default as QuickChatPickerModal } from '../components/modals/quickChatPicker/QuickChatPickerModal';
 export { default as CocoonModal } from '../components/modals/cocoon/CocoonModal';
+export { default as PerChatLockModal } from '../components/modals/perChatLock/PerChatLockModal';

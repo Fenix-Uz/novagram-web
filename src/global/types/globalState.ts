@@ -249,6 +249,8 @@ export type GlobalState = {
       count?: number;
     }>>;
     notifyExceptionById: Record<string, ApiPeerNotifySettings>;
+    // Maps chat id to its locked state (Novagram per-chat lock). Stored locally only
+    perChatLockIds: Record<string, boolean>;
 
     similarBotsById: Record<string, SimilarBotsInfo>;
   };

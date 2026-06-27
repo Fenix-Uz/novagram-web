@@ -106,7 +106,7 @@ import type { WebApp, WebAppModalStateType } from '../../types/webapp';
 import type { SearchResultKey } from '../../util/keys/searchResultKey';
 import type { RegularLangFnParameters } from '../../util/localization';
 import type { ProfileCollectionKey } from '../selectors/payments';
-import type { CallbackAction } from './actions';
+import type { ActionPayloads, CallbackAction } from './actions';
 
 export type PollVote = {
   peerId: string;
@@ -812,6 +812,18 @@ export type TabState = {
     activeLanguage?: string;
   };
 
+  // Novagram per-chat lock: passcode prompt shown when opening a locked chat
+  perChatLockModal?: {
+    chatId: string;
+    // Original navigation replayed verbatim after a successful unlock, so deep-link
+    // thread, focus and history params survive instead of landing on the main thread
+    reopen?:
+      | { action: 'openChat'; payload: ActionPayloads['openChat'] }
+      | { action: 'openThread'; payload: ActionPayloads['openThread'] };
+  };
+  // Chats unlocked with the passcode during this session (per tab, not persisted)
+  unlockedChatIds?: Record<string, true>;
+
   chatlistModal?: {
     invite?: ApiChatlistInvite;
     removal?: {
@@ -859,6 +871,8 @@ export type TabState = {
   };
 
   isAgeVerificationModalOpen?: boolean;
+
+  isFirstLaunchTipsModalOpen?: boolean;
 
   birthdaySetupModal?: {
     currentBirthday?: ApiBirthday;

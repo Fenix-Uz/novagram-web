@@ -1,0 +1,16 @@
+.badge {
+  display: inline-block;
+
+  margin-inline-start: 0.5rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.625rem;
+
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  color: #fff;
+  text-transform: uppercase;
+  vertical-align: middle;
+  /* Matches the iOS Novagram "NEW" badge, not the app's generic --color-green */
+  background-color: #2ebd70;
+}

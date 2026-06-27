@@ -7,6 +7,7 @@ import { type ApiChat, type ApiUser, MAIN_THREAD_ID } from '../api/types';
 
 import { SERVICE_NOTIFICATIONS_USER_ID } from '../config';
 import { getCanDeleteChat, isChatArchived, isChatChannel, isChatGroup } from '../global/helpers';
+import { selectHasPasscode, selectIsChatLocked, selectShouldStorePerChatLocks } from '../global/selectors';
 import { selectThreadReadState } from '../global/selectors/threads';
 import { IS_TAURI } from '../util/browser/globalEnvironment';
 import { IS_OPEN_IN_NEW_TAB_SUPPORTED } from '../util/browser/windowEnvironment';
@@ -56,6 +57,7 @@ const useChatContextActions = ({
     markChatUnread,
     openChatInNewTab,
     openQuickPreview,
+    togglePerChatLock,
   } = getActions();
 
   const lang = useLang();
@@ -76,6 +78,16 @@ const useChatContextActions = ({
     return selectThreadReadState(global, chat.id, MAIN_THREAD_ID);
   }, [chat?.id]);
   const chatReadState = useSelector(chatReadStateSelector);
+
+  const isPerChatLockAvailableSelector = useCallback((global: GlobalState) => (
+    selectShouldStorePerChatLocks(global) && selectHasPasscode(global)
+  ), []);
+  const isPerChatLockAvailable = useSelector(isPerChatLockAvailableSelector);
+
+  const isChatLockedSelector = useCallback((global: GlobalState) => (
+    Boolean(chat?.id && selectIsChatLocked(global, chat.id))
+  ), [chat?.id]);
+  const isChatLocked = useSelector(isChatLockedSelector);
 
   const deleteTitle = useMemo(() => {
     if (!chat) return undefined;
@@ -205,6 +217,12 @@ const useChatContextActions = ({
       ? { title: lang('ReportPeerReport'), icon: 'flag', handler: handleReport } satisfies MenuItemContextAction
       : undefined;
 
+    const actionTogglePerChatLock = isPerChatLockAvailable ? {
+      title: isChatLocked ? lang('UnlockChat') : lang('LockChat'),
+      icon: isChatLocked ? 'unlock' : 'lock',
+      handler: () => togglePerChatLock({ chatId: chat.id }),
+    } satisfies MenuItemContextAction : undefined;
+
     const isInFolder = folderId !== undefined;
 
     return compact<MenuItemContextAction>([
@@ -214,6 +232,7 @@ const useChatContextActions = ({
       actionMarkAsRead,
       actionMarkAsUnread,
       actionPin,
+      actionTogglePerChatLock,
       !isSelf && actionMute,
       !isSelf && !isServiceNotifications && !isInFolder && actionArchive,
       actionReport,
@@ -223,6 +242,7 @@ const useChatContextActions = ({
     chat, isPreview, lang, isSavedDialog, isPinned, deleteTitle, handleDelete, canChangeFolder,
     handleChatFolderChange, isMuted, handleUnmute, handleMute, isInSearch, chatReadState, topicsReadStates,
     handleReport, user, folderId, isSelf, isServiceNotifications, currentUserId,
+    isPerChatLockAvailable, isChatLocked,
   ]);
 
   return preparedActions;

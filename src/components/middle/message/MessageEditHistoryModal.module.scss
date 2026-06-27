@@ -1,0 +1,43 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.version {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--color-background-secondary);
+}
+
+.current {
+  border-inline-start: 0.1875rem solid var(--color-primary);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.date {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+}
+
+.text {
+  font-size: 0.9375rem;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.empty {
+  color: var(--color-text-secondary);
+}

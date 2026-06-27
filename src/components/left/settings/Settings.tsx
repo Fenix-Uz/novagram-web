@@ -15,6 +15,7 @@ import useScrollNotch from '../../../hooks/useScrollNotch';
 
 import Transition from '../../ui/Transition';
 import SettingsFolders from './folders/SettingsFolders';
+import NovagramAnalytics from './NovagramAnalytics';
 import SettingsPasscode from './passcode/SettingsPasscode';
 import PrivacyMessages from './PrivacyMessages';
 import SettingsActiveSessions from './SettingsActiveSessions';
@@ -289,6 +290,10 @@ const Settings: FC<OwnProps> = ({
       case SettingsScreens.NovagramPro:
         return (
           <SettingsNovagramPro isActive={isScreenActive} onReset={handleReset} />
+        );
+      case SettingsScreens.Analytics:
+        return (
+          <NovagramAnalytics isActive={isScreenActive} onReset={handleReset} />
         );
       case SettingsScreens.Privacy:
         return (

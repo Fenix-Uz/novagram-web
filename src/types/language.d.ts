@@ -70,13 +70,54 @@ export interface LangPair {
   'GhostModeTitle': undefined;
   'GhostModeEnable': undefined;
   'GhostModeInfo': undefined;
+  'EditHistoryTitle': undefined;
+  'EditHistoryCurrent': undefined;
+  'EditHistoryNoText': undefined;
+  'EditHistorySettingTitle': undefined;
+  'EditHistorySettingEnable': undefined;
+  'EditHistorySettingInfo': undefined;
+  'PerChatLockTitle': undefined;
+  'PerChatLockEnable': undefined;
+  'PerChatLockInfo': undefined;
+  'LockChat': undefined;
+  'UnlockChat': undefined;
+  'PerChatLockUnlockTitle': undefined;
+  'PerChatLockUnlockPrompt': undefined;
+  'PerChatLockNoPasscode': undefined;
+  'PerChatLockSetPasscodePrompt': undefined;
+  'VoiceTranslateTitle': undefined;
+  'VoiceTranslateEnable': undefined;
+  'VoiceTranslateInfo': undefined;
+  'NovagramFeatureVoiceTranslate': undefined;
+  'SpeechToTextTitle': undefined;
+  'SpeechToTextEnable': undefined;
+  'SpeechToTextInfo': undefined;
+  'SpeechToTextPermissionDenied': undefined;
+  'UnreadReminderTitle': undefined;
+  'UnreadReminderEnable': undefined;
+  'UnreadReminderInfo': undefined;
+  'UnreadReminderNotificationBody': undefined;
+  'UnreadReminderMinutes': undefined;
   'NovagramAboutTagline': undefined;
   'NovagramFeatureGhost': undefined;
   'NovagramFeatureAccounts': undefined;
   'NovagramFeatureSync': undefined;
+  'FirstLaunchTipsTitle': undefined;
+  'FirstLaunchTipsSubtitle': undefined;
+  'FirstLaunchTipsClose': undefined;
   'NovagramPro': undefined;
   'NovagramProSubtitle': undefined;
   'NovagramProInfo': undefined;
+  'NovagramProNewBadge': undefined;
+  'NovagramAnalytics': undefined;
+  'NovagramAnalyticsRowSubtitle': undefined;
+  'NovagramAnalyticsTitle': undefined;
+  'NovagramAnalyticsInfo': undefined;
+  'NovagramAnalyticsDevices': undefined;
+  'NovagramAnalyticsDevicesInfo': undefined;
+  'NovagramAnalyticsAccounts': undefined;
+  'NovagramAnalyticsAccountsInfo': undefined;
+  'NovagramAnalyticsUnavailable': undefined;
   'NovagramAboutTitle': undefined;
   'BotHelp': undefined;
   'ContextCopyImage': undefined;
@@ -2183,6 +2224,11 @@ export interface LangPair {
   'PollModalSettingsTitle': undefined;
   'PollModalAddNoMore': undefined;
   'PollDurationOther': undefined;
+  'ForeignUserWarningTitle': undefined;
+  'ForeignUserWarningEnable': undefined;
+  'ForeignUserWarningInfo': undefined;
+  'ForeignUserWarning': undefined;
+  'ForeignUserWarningTooltip': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -3870,6 +3916,9 @@ export interface LangPairPlural {
 export interface LangPairPluralWithVariables<V = LangVariable> {
   'UserTypingMany': {
     'user': V;
+    'count': V;
+  };
+  'UnreadReminderMinutesCount': {
     'count': V;
   };
   'Participants': {

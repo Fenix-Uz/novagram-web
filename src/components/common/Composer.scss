@@ -488,6 +488,11 @@
     padding-right: var(--_scroller-right-gap);
   }
 
+  &.with-stt-button .input-scroller {
+    // Keep text clear of the dictation button (sits 1.875rem left of the AI button)
+    --_scroller-right-gap: calc(var(--action-button-size) + var(--action-button-compact-fix) - 0.125rem + 1.875rem);
+  }
+
   > .Spinner {
     --spinner-size: 1.5rem;
 

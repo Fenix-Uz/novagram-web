@@ -20,6 +20,7 @@ import ListItem from '../../ui/ListItem';
 
 import styles from './SettingsMain.module.scss';
 
+import duckPath from '../../../assets/novagram-analytics-duck.png';
 import novagramLogoPath from '../../../assets/novagram-logo.png';
 
 type OwnProps = {
@@ -92,6 +93,15 @@ const SettingsMain: FC<OwnProps & StateProps> = ({
             <div className="multiline-item full-size">
               <span className="title">{lang('NovagramPro')}</span>
               <span className="subtitle">{lang('NovagramProSubtitle')}</span>
+            </div>
+          </ListItem>
+          <ListItem
+            leftElement={<img src={duckPath} alt="" className={styles.rowDuck} />}
+            onClick={() => openSettingsScreen({ screen: SettingsScreens.Analytics })}
+          >
+            <div className="multiline-item full-size">
+              <span className="title">{lang('NovagramAnalytics')}</span>
+              <span className="subtitle">{lang('NovagramAnalyticsRowSubtitle')}</span>
             </div>
           </ListItem>
         </Island>

@@ -960,6 +960,15 @@ export interface ActionPayloads {
     messageId?: number;
   } & WithTabId;
   closeChatLanguageModal: WithTabId | undefined;
+
+  togglePerChatLock: {
+    chatId: string;
+  } & WithTabId;
+  openPerChatLockModal: NonNullable<TabState['perChatLockModal']> & WithTabId;
+  closePerChatLockModal: WithTabId | undefined;
+  confirmPerChatLockUnlock: {
+    chatId: string;
+  } & WithTabId;
   openInstantView: {
     webPageId: string;
   } & WithTabId;
@@ -1166,6 +1175,8 @@ export interface ActionPayloads {
   closeDeleteAccountModal: WithTabId | undefined;
   openAgeVerificationModal: WithTabId | undefined;
   closeAgeVerificationModal: WithTabId | undefined;
+  openFirstLaunchTipsModal: WithTabId | undefined;
+  closeFirstLaunchTipsModal: WithTabId | undefined;
   requestAgeVerification: WithTabId | undefined;
   setAccountTTL: {
     days: number;

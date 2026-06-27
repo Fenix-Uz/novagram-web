@@ -746,6 +746,11 @@ export type SizeTarget =
 
 export type BoughtPaidMedia = Pick<MediaContent, 'photo' | 'video'>;
 
+export type ApiMessageEditVersion = {
+  text: string;
+  date: number;
+};
+
 export interface ApiMessage {
   id: number;
   chatId: string;
@@ -763,6 +768,7 @@ export interface ApiMessage {
   forwardsCount?: number;
   isEdited?: boolean;
   editDate?: number;
+  editHistory?: ApiMessageEditVersion[];
   isMentioned?: boolean;
   isMediaUnread?: boolean;
   groupedId?: string;

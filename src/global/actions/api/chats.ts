@@ -126,6 +126,7 @@ import {
   selectLastServiceNotification,
   selectPeer,
   selectPeerFullInfo,
+  selectShouldPromptPerChatLock,
   selectSimilarChannelIds,
   selectStickerSet,
   selectSupportChat,
@@ -222,6 +223,16 @@ addActionHandler('openChat', (global, actions, payload): ActionReturnType => {
     tabId = getCurrentTabId(),
   } = payload;
 
+  // Gate locked chats behind the app passcode before any navigation happens
+  if (id && id !== TMP_CHAT_ID && selectShouldPromptPerChatLock(global, id, tabId)) {
+    actions.openPerChatLockModal({
+      chatId: id,
+      tabId,
+      reopen: { action: 'openChat', payload },
+    });
+    return;
+  }
+
   actions.processOpenChatOrThread({
     chatId: id,
     type,
@@ -304,6 +315,17 @@ addActionHandler('openThread', async (global, actions, payload): Promise<void> =
   let threadId: ThreadId | undefined;
   let loadingChatId: string;
   let loadingThreadId: ThreadId;
+
+  // Gate locked chats behind the app passcode. `openChat` has its own gate, but forum topics
+  // and saved dialogs reach `processOpenChatOrThread` through here and would otherwise bypass it
+  if (!isComments && chatId && selectShouldPromptPerChatLock(global, chatId, tabId)) {
+    actions.openPerChatLockModal({
+      chatId,
+      tabId,
+      reopen: { action: 'openThread', payload },
+    });
+    return;
+  }
 
   if (!isComments) {
     loadingChatId = payload.chatId;

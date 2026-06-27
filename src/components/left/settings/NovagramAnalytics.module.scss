@@ -1,0 +1,69 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 1.5rem 1rem 0.5rem;
+
+  text-align: center;
+}
+
+.duck {
+  width: 7.5rem;
+  height: auto;
+  margin-bottom: 0.75rem;
+}
+
+.title {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.info {
+  max-width: 20rem;
+  margin: 0;
+
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+}
+
+.statIsland {
+  margin-top: 0.75rem;
+}
+
+.statRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+}
+
+.statText {
+  display: flex;
+  flex-direction: column;
+}
+
+.statLabel {
+  font-weight: var(--font-weight-medium);
+}
+
+.statSubLabel {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.statValue {
+  margin-inline-start: 1rem;
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.note {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}

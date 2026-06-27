@@ -99,6 +99,7 @@ import {
   selectPinnedIds,
   selectScheduledIds,
   selectScheduledMessage,
+  selectShouldStoreMessageEditHistory,
   selectTabState,
   selectTopic,
   selectTopicFromMessage,
@@ -118,6 +119,7 @@ import {
 const ANIMATION_DELAY = 350;
 const SNAP_ANIMATION_DELAY = 1000;
 const VIDEO_PROCESSING_NOTIFICATION_DELAY = 1000;
+const MAX_EDIT_HISTORY_VERSIONS = 20;
 let lastVideoProcessingNotificationTime = 0;
 
 type TypingDraftEntry = {
@@ -573,12 +575,23 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
         return;
       }
 
-      if (message.content?.text?.text !== currentMessage?.content?.text?.text) {
+      const hasTextChanged = message.content?.text?.text !== currentMessage?.content?.text?.text;
+      if (hasTextChanged) {
         global = clearMessageTranslation(global, chatId, id);
         global = clearMessageSummary(global, chatId, id);
       }
 
       global = updateWithLocalMedia(global, chatId, id, false, message);
+
+      // Fenixuz: keep previous text versions so the user can view a message's edit history.
+      const previousText = currentMessage.content?.text?.text;
+      if (hasTextChanged && previousText && selectShouldStoreMessageEditHistory(global)) {
+        const editHistory = [
+          ...(currentMessage.editHistory || []),
+          { text: previousText, date: currentMessage.editDate || currentMessage.date },
+        ].slice(-MAX_EDIT_HISTORY_VERSIONS);
+        global = updateChatMessage(global, chatId, id, { editHistory });
+      }
 
       setGlobal(global);
 

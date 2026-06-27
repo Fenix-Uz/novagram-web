@@ -169,6 +169,13 @@ export interface AccountSettings {
   disallowedGifts?: ApiDisallowedGiftsSettings;
   shouldHideReadMarks?: boolean;
   isGhostModeEnabled?: boolean;
+  shouldWarnAboutForeignUsers?: boolean;
+  shouldStoreMessageEditHistory?: boolean;
+  shouldStorePerChatLocks?: boolean;
+  shouldTranslateVoiceMessages?: boolean;
+  shouldEnableSpeechToText?: boolean;
+  isUnreadReminderEnabled?: boolean;
+  unreadReminderMinutes?: number;
   canTranslate: boolean;
   canTranslateChats: boolean;
   translationLanguage?: string;
@@ -283,6 +290,7 @@ export enum SettingsScreens {
   FoldersShare,
   Passkeys,
   NovagramPro,
+  Analytics,
 }
 
 export type StickerSetOrReactionsSetOrRecent = Pick<ApiStickerSet, (

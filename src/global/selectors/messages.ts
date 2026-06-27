@@ -85,6 +85,7 @@ import {
 import { selectCurrentLimit } from './limits';
 import { selectMessageDownloadableMedia } from './media';
 import { selectPeer, selectPeerPaidMessagesStars } from './peers';
+import { selectShouldTranslateVoiceMessages } from './settings';
 import { selectPeerStory } from './stories';
 import { selectCustomEmoji, selectIsStickerFavorite } from './symbols';
 import { selectTabState } from './tabs';
@@ -1466,7 +1467,13 @@ export function selectCanTranslateMessage<T extends GlobalState>(
 
   const canTranslateLanguage = !detectedLanguage || !doNotTranslate.includes(detectedLanguage);
 
-  const isTranslatable = isMessageTranslatable(message);
+  // Voice messages are translatable only when the setting is on and the transcription is complete
+  const isVoiceMessage = Boolean(message.content.voice);
+  const transcription = message.transcriptionId ? global.transcriptions[message.transcriptionId] : undefined;
+  const hasCompletedTranscription = Boolean(transcription?.text && !transcription.isPending);
+  const isVoiceTranslatable = selectShouldTranslateVoiceMessages(global) && hasCompletedTranscription;
+
+  const isTranslatable = isMessageTranslatable(message) && (!isVoiceMessage || isVoiceTranslatable);
 
   // Separate translations are disabled when chat translation enabled
   const chatRequestedLanguage = selectRequestedChatTranslationLanguage(global, message.chatId, tabId);

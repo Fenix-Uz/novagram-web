@@ -23,6 +23,7 @@ import useAppLayout from '../hooks/useAppLayout';
 import usePrevious from '../hooks/usePrevious';
 import { useSignalEffect } from '../hooks/useSignalEffect';
 import { getIsInBackground } from '../hooks/window/useBackgroundMode';
+import useUnreadReminder from '../hooks/window/useUnreadReminder';
 
 import Auth from './auth/Auth';
 import Notifications from './common/Notifications';
@@ -75,6 +76,8 @@ const App = ({
       setupBeforeInstallPrompt();
     }
   }, []);
+
+  useUnreadReminder();
 
   useEffect(() => {
     const hash = getInitialLocationHash();

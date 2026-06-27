@@ -57,3 +57,19 @@ addActionHandler('closeAgeVerificationModal', (global, actions, payload): Action
     isAgeVerificationModalOpen: false,
   }, tabId);
 });
+
+addActionHandler('openFirstLaunchTipsModal', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId() } = payload || {};
+
+  return updateTabState(global, {
+    isFirstLaunchTipsModalOpen: true,
+  }, tabId);
+});
+
+addActionHandler('closeFirstLaunchTipsModal', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId() } = payload || {};
+
+  return updateTabState(global, {
+    isFirstLaunchTipsModalOpen: false,
+  }, tabId);
+});

@@ -113,6 +113,7 @@ import {
   selectSenderFromHeader,
   selectShouldDetectChatLanguage,
   selectShouldLoopStickers,
+  selectShouldTranslateVoiceMessages,
   selectTabState,
   selectTheme,
   selectTopicFromMessage,
@@ -317,6 +318,7 @@ type StateProps = {
   hasTopicChip?: boolean;
   chatTranslations?: ChatTranslatedMessages;
   areTranslationsEnabled?: boolean;
+  shouldTranslateVoiceMessages?: boolean;
   shouldDetectChatLanguage?: boolean;
   requestedTranslationLanguage?: string;
   requestedChatTranslationLanguage?: string;
@@ -449,6 +451,7 @@ const Message = ({
   hasTopicChip,
   chatTranslations,
   areTranslationsEnabled,
+  shouldTranslateVoiceMessages,
   shouldDetectChatLanguage,
   requestedTranslationLanguage,
   requestedChatTranslationLanguage,
@@ -847,7 +850,8 @@ const Message = ({
   );
   useDetectChatLanguage(message, detectedLanguage, !shouldDetectChatLanguage, getIsMessageListReady);
 
-  const shouldTranslate = isMessageTranslatable(message, !requestedChatTranslationLanguage);
+  const shouldTranslate = isMessageTranslatable(message, !requestedChatTranslationLanguage)
+    && (!voice || shouldTranslateVoiceMessages);
 
   const isManualMessageTranslation = !requestedChatTranslationLanguage && requestedTranslationLanguage;
   const parsedManualTranslation = isManualMessageTranslation
@@ -870,6 +874,9 @@ const Message = ({
   }, [isShowingSummary, summary?.text]);
 
   const currentTranslatedText = translatedText || previousTranslatedText;
+
+  // Voice-only messages have no `hasText`, so the translated transcription is rendered in the transcription block
+  const voiceTranslatedText = voice && requestedTranslationLanguage ? currentTranslatedText?.text : undefined;
 
   const phoneCall = action?.type === 'phoneCall' ? action : undefined;
 
@@ -1503,7 +1510,7 @@ const Message = ({
             )}
             dir="auto"
           >
-            {(isTranscriptionError ? oldLang('NoWordsRecognized') : (
+            {voiceTranslatedText || (isTranscriptionError ? oldLang('NoWordsRecognized') : (
               isTranscribing && transcribedText ? <DotAnimation content={transcribedText} /> : transcribedText
             ))}
           </p>
@@ -2350,6 +2357,7 @@ export default memo(withGlobal<OwnProps>(
       hasTopicChip,
       chatTranslations,
       areTranslationsEnabled,
+      shouldTranslateVoiceMessages: selectShouldTranslateVoiceMessages(global),
       shouldDetectChatLanguage: selectShouldDetectChatLanguage(global, chatId),
       requestedTranslationLanguage,
       requestedChatTranslationLanguage,

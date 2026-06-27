@@ -104,6 +104,15 @@ export async function decryptSession(passcode: string) {
   }
 }
 
+export async function verifyPasscode(passcode: string) {
+  if (!currentPasscodeHash) {
+    return false;
+  }
+
+  const inputHash = await sha256(passcode);
+  return areBuffersEqual(inputHash, currentPasscodeHash);
+}
+
 export function forgetPasscode() {
   currentPasscodeHash = undefined;
 }
@@ -115,6 +124,25 @@ export function clearEncryptedSession() {
 
 function sha256(plaintext: string) {
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${plaintext}${SALT}`));
+}
+
+// Non-constant-time comparison. Safe here because an attacker with JS runtime access already
+// controls the environment and can read `currentPasscodeHash` directly. Do not reuse for
+// server-side or network comparisons where timing side-channels matter.
+function areBuffersEqual(a: ArrayBuffer, b: ArrayBuffer) {
+  if (a.byteLength !== b.byteLength) {
+    return false;
+  }
+
+  const aBytes = new Uint8Array(a);
+  const bBytes = new Uint8Array(b);
+  for (let i = 0; i < aBytes.length; i++) {
+    if (aBytes[i] !== bBytes[i]) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 function store(key: string, value: ArrayBuffer) {

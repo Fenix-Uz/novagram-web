@@ -323,13 +323,17 @@ export function isGeoLiveExpired(message: ApiMessage) {
 }
 
 export function isMessageTranslatable(message: ApiMessage, allowOutgoing?: boolean) {
-  const { text, game } = message.content;
+  const { text, voice, game } = message.content;
+  const { transcriptionId } = message;
 
   const isLocal = isMessageLocal(message);
   const isServiceNotification = isServiceNotificationMessage(message);
   const isAction = isActionMessage(message);
 
-  return Boolean(text?.text.length && !text.emojiOnlyCount && !game && (allowOutgoing || !message.isOutgoing)
+  const hasTranslatableText = text?.text.length && !text.emojiOnlyCount;
+  const hasTranscribedVoice = voice && transcriptionId;
+
+  return Boolean((hasTranslatableText || hasTranscribedVoice) && !game && (allowOutgoing || !message.isOutgoing)
     && !isLocal && !isServiceNotification && !isAction && !message.isScheduled);
 }
 

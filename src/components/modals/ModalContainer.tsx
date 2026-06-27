@@ -26,6 +26,7 @@ import CollectibleInfoModal from './collectible/CollectibleInfoModal.async';
 import DeleteAccountModal from './deleteAccount/DeleteAccountModal.async';
 import DisableSharingAboutModal from './disableSharing/DisableSharingAboutModal.async';
 import EmojiStatusAccessModal from './emojiStatusAccess/EmojiStatusAccessModal.async';
+import FirstLaunchTipsModal from './firstLaunchTips/FirstLaunchTipsModal.async';
 import FrozenAccountModal from './frozenAccount/FrozenAccountModal.async';
 import AboutStarGiftModal from './gift/AboutStarGiftModal.async';
 import ActiveGiftAuctionsModal from './gift/auction/ActiveGiftAuctionsModal.async';
@@ -61,6 +62,7 @@ import MapModal from './map/MapModal.async';
 import OneTimeMediaModal from './oneTimeMedia/OneTimeMediaModal.async';
 import PaidReactionModal from './paidReaction/PaidReactionModal.async';
 import PasskeyModal from './passkey/PasskeyModal.async';
+import PerChatLockModal from './perChatLock/PerChatLockModal.async';
 import PollModal from './poll/PollModal.async';
 import PreparedMessageModal from './preparedMessage/PreparedMessageModal.async';
 import PriceConfirmModal from './priceConfirm/PriceConfirmModal.async';
@@ -151,6 +153,7 @@ type ModalKey = keyof Pick<TabState,
   'isFrozenAccountModalOpen' |
   'deleteAccountModal' |
   'isAgeVerificationModalOpen' |
+  'isFirstLaunchTipsModalOpen' |
   'profileRatingModal' |
   'instantViewModal' |
   'quickPreview' |
@@ -163,7 +166,8 @@ type ModalKey = keyof Pick<TabState,
   'isCocoonModalOpen' |
   'editRankModal' |
   'rankModal' |
-  'aiTonePreviewModal'
+  'aiTonePreviewModal' |
+  'perChatLockModal'
 >;
 type WrappedModalKey = 'pollModal' | 'mapModal' | 'safeLinkModalUrl';
 type LegacyModalKey = Exclude<ModalKey, WrappedModalKey>;
@@ -289,6 +293,7 @@ const LEGACY_MODALS: LegacyModalRegistry = {
   isFrozenAccountModalOpen: FrozenAccountModal,
   deleteAccountModal: DeleteAccountModal,
   isAgeVerificationModalOpen: AgeVerificationModal,
+  isFirstLaunchTipsModalOpen: FirstLaunchTipsModal,
   profileRatingModal: ProfileRatingModal,
   instantViewModal: InstantViewer,
   quickPreview: QuickPreviewModal,
@@ -302,6 +307,7 @@ const LEGACY_MODALS: LegacyModalRegistry = {
   editRankModal: EditRankModal,
   rankModal: RankModal,
   aiTonePreviewModal: AiTonePreviewModal,
+  perChatLockModal: PerChatLockModal,
 };
 const WRAPPED_MODALS: WrappedModalRegistry = {
   pollModal: PollModal,

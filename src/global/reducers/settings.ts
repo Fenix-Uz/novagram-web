@@ -82,6 +82,25 @@ export function replaceNotifyExceptions<T extends GlobalState>(
   };
 }
 
+export function updatePerChatLockId<T extends GlobalState>(
+  global: T, chatId: string, isLocked: boolean,
+): T {
+  const perChatLockIds = { ...global.chats.perChatLockIds };
+  if (isLocked) {
+    perChatLockIds[chatId] = true;
+  } else {
+    delete perChatLockIds[chatId];
+  }
+
+  return {
+    ...global,
+    chats: {
+      ...global.chats,
+      perChatLockIds,
+    },
+  };
+}
+
 export function addNotifyException<T extends GlobalState>(
   global: T, id: string, notifyException: ApiPeerNotifySettings,
 ): T {

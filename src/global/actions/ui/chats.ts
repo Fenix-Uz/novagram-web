@@ -11,11 +11,14 @@ import {
   updateChatTranslationTone,
   updateCurrentMessageList,
   updateMessageTranslationTone,
+  updatePerChatLockId,
   updateRequestedChatTranslation,
 } from '../../reducers';
 import { updateTabState } from '../../reducers/tabs';
 import { replaceTabThreadParam } from '../../reducers/threads';
-import { selectChat, selectCurrentMessageList, selectTabState } from '../../selectors';
+import {
+  selectChat, selectCurrentMessageList, selectIsChatLocked, selectTabState,
+} from '../../selectors';
 
 addActionHandler('processOpenChatOrThread', (global, actions, payload): ActionReturnType => {
   const {
@@ -264,4 +267,60 @@ addActionHandler('closeChatInviteModal', (global, actions, payload): ActionRetur
   return updateTabState(global, {
     chatInviteModal: undefined,
   }, tabId);
+});
+
+addActionHandler('togglePerChatLock', (global, actions, payload): ActionReturnType => {
+  const { chatId, tabId = getCurrentTabId() } = payload;
+  const willLock = !selectIsChatLocked(global, chatId);
+
+  global = updatePerChatLockId(global, chatId, willLock);
+
+  // Re-locking should require the passcode again, so drop any session unlock for this chat
+  if (willLock) {
+    const { unlockedChatIds } = selectTabState(global, tabId);
+    if (unlockedChatIds?.[chatId]) {
+      const nextUnlockedChatIds = { ...unlockedChatIds };
+      delete nextUnlockedChatIds[chatId];
+      global = updateTabState(global, {
+        unlockedChatIds: nextUnlockedChatIds,
+      }, tabId);
+    }
+  }
+
+  return global;
+});
+
+addActionHandler('openPerChatLockModal', (global, actions, payload): ActionReturnType => {
+  const { chatId, reopen, tabId = getCurrentTabId() } = payload;
+  return updateTabState(global, {
+    perChatLockModal: { chatId, reopen },
+  }, tabId);
+});
+
+addActionHandler('closePerChatLockModal', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId() } = payload || {};
+  return updateTabState(global, {
+    perChatLockModal: undefined,
+  }, tabId);
+});
+
+addActionHandler('confirmPerChatLockUnlock', (global, actions, payload): ActionReturnType => {
+  const { chatId, tabId = getCurrentTabId() } = payload;
+  const { perChatLockModal, unlockedChatIds } = selectTabState(global, tabId);
+
+  global = updateTabState(global, {
+    perChatLockModal: undefined,
+    unlockedChatIds: { ...unlockedChatIds, [chatId]: true },
+  }, tabId);
+  setGlobal(global);
+
+  // Replay the original navigation so deep links land on the requested thread/message
+  const { reopen } = perChatLockModal ?? {};
+  if (reopen?.action === 'openThread') {
+    actions.openThread({ ...reopen.payload, tabId });
+  } else if (reopen?.action === 'openChat') {
+    actions.openChat({ ...reopen.payload, tabId });
+  } else {
+    actions.openChat({ id: chatId, tabId });
+  }
 });
