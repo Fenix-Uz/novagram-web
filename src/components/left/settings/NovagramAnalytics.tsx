@@ -1,8 +1,8 @@
 import { memo, useEffect, useState } from '../../../lib/teact/teact';
 
-import type { NovagramStats } from '../../../util/novagramAnalytics';
+import type { NovagramStats } from '../../../util/novagramStatistics';
 
-import { fetchNovagramStats, isNovagramAnalyticsEnabled } from '../../../util/novagramAnalytics';
+import { fetchStats } from '../../../util/novagramStatistics';
 
 import useHistoryBack from '../../../hooks/useHistoryBack';
 import useLang from '../../../hooks/useLang';
@@ -22,18 +22,14 @@ const NovagramAnalytics = ({ isActive, onReset }: OwnProps) => {
   const lang = useLang();
 
   const [stats, setStats] = useState<NovagramStats | undefined>();
-  const [isLoading, setIsLoading] = useState(() => isNovagramAnalyticsEnabled());
+  const [isLoading, setIsLoading] = useState(true);
 
   useHistoryBack({ isActive, onBack: onReset });
 
   useEffect(() => {
-    if (!isNovagramAnalyticsEnabled()) {
-      return undefined;
-    }
-
     let isMounted = true;
 
-    void fetchNovagramStats().then((result) => {
+    void fetchStats().then((result) => {
       if (!isMounted) {
         return;
       }
@@ -47,10 +43,7 @@ const NovagramAnalytics = ({ isActive, onReset }: OwnProps) => {
   }, []);
 
   function formatStat(value?: number) {
-    if (isLoading) {
-      return '…';
-    }
-    if (value === undefined) {
+    if (isLoading || value === undefined) {
       return '—';
     }
     return lang.number(value);
@@ -70,7 +63,7 @@ const NovagramAnalytics = ({ isActive, onReset }: OwnProps) => {
             <span className={styles.statLabel}>{lang('NovagramAnalyticsDevices')}</span>
             <span className={styles.statSubLabel}>{lang('NovagramAnalyticsDevicesInfo')}</span>
           </div>
-          <span className={styles.statValue}>{formatStat(stats?.deviceCount)}</span>
+          <span className={styles.statValue}>{formatStat(stats?.downloads)}</span>
         </div>
       </Island>
 
@@ -80,13 +73,9 @@ const NovagramAnalytics = ({ isActive, onReset }: OwnProps) => {
             <span className={styles.statLabel}>{lang('NovagramAnalyticsAccounts')}</span>
             <span className={styles.statSubLabel}>{lang('NovagramAnalyticsAccountsInfo')}</span>
           </div>
-          <span className={styles.statValue}>{formatStat(stats?.accountCount)}</span>
+          <span className={styles.statValue}>{formatStat(stats?.active)}</span>
         </div>
       </Island>
-
-      {!isNovagramAnalyticsEnabled() && (
-        <p className={styles.note}>{lang('NovagramAnalyticsUnavailable')}</p>
-      )}
     </div>
   );
 };

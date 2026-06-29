@@ -147,10 +147,10 @@
 "NovagramAnalyticsRowSubtitle" = "Community stats";
 "NovagramAnalyticsTitle" = "Novagram Around the World";
 "NovagramAnalyticsInfo" = "See how many devices and accounts are using Novagram across all platforms.";
-"NovagramAnalyticsDevices" = "Devices";
-"NovagramAnalyticsDevicesInfo" = "Active Novagram devices";
-"NovagramAnalyticsAccounts" = "Accounts";
-"NovagramAnalyticsAccountsInfo" = "Accounts using Novagram";
+"NovagramAnalyticsDevices" = "Novagram users";
+"NovagramAnalyticsDevicesInfo" = "People using Novagram";
+"NovagramAnalyticsAccounts" = "Active accounts";
+"NovagramAnalyticsAccountsInfo" = "Accounts currently active";
 "NovagramAnalyticsUnavailable" = "Stats aren't available right now.";
 "NovagramAboutTitle" = "About Novagram";
 "BotHelp" = "Help";

@@ -12,6 +12,12 @@ import { IS_TAURI } from '../util/browser/globalEnvironment';
 import { IS_INSTALL_PROMPT_SUPPORTED, PLATFORM_ENV } from '../util/browser/windowEnvironment';
 import buildClassName from '../util/buildClassName';
 import { setupBeforeInstallPrompt } from '../util/installPrompt';
+import {
+  getNovagramDeviceId,
+  registerAccountCreate,
+  registerAccountDelete,
+  registerInstall,
+} from '../util/novagramStatistics';
 import { ACCOUNT_SLOT, getAccountsInfo, getAccountSlotUrl } from '../util/multiaccount';
 import { hasEncryptedSession } from '../util/passcode';
 import { getInitialLocationHash, parseInitialLocationHash } from '../util/routing';
@@ -54,6 +60,9 @@ enum AppScreens {
   inactive,
 }
 
+const NOVAGRAM_INSTALL_SENT_KEY = 'novagram_install_sent';
+const NOVAGRAM_DEVICE_ACTIVE_KEY = 'novagram_device_active';
+
 const TRANSITION_RENDER_COUNT = Object.keys(AppScreens).length / 2;
 const ACTIVE_PAGE_TITLE = IS_TAURI ? PAGE_TITLE_TAURI : PAGE_TITLE;
 const INACTIVE_PAGE_TITLE = `${ACTIVE_PAGE_TITLE} ${INACTIVE_MARKER}`;
@@ -76,6 +85,44 @@ const App = ({
       setupBeforeInstallPrompt();
     }
   }, []);
+
+  // Count this device toward Novagram statistics once, on first ever launch.
+  useEffect(() => {
+    if (localStorage.getItem(NOVAGRAM_INSTALL_SENT_KEY)) {
+      return;
+    }
+    void registerInstall(getNovagramDeviceId())
+      .then(() => {
+        localStorage.setItem(NOVAGRAM_INSTALL_SENT_KEY, '1');
+      })
+      .catch(() => {
+        // Leave the flag unset so we retry on the next launch.
+      });
+  }, []);
+
+  // Track whether this device currently holds at least one logged-in account.
+  // One browser = one device; the server dedups by device id.
+  useEffect(() => {
+    if (!authState) {
+      return;
+    }
+
+    const deviceId = getNovagramDeviceId();
+    const isAuthorized = authState === 'authorizationStateReady';
+    const wasActive = localStorage.getItem(NOVAGRAM_DEVICE_ACTIVE_KEY) === '1';
+
+    if (isAuthorized && !wasActive) {
+      localStorage.setItem(NOVAGRAM_DEVICE_ACTIVE_KEY, '1'); // optimistic
+      void registerAccountCreate(deviceId).catch(() => {
+        localStorage.removeItem(NOVAGRAM_DEVICE_ACTIVE_KEY); // roll back
+      });
+    } else if (!isAuthorized && wasActive) {
+      localStorage.removeItem(NOVAGRAM_DEVICE_ACTIVE_KEY); // optimistic
+      void registerAccountDelete(deviceId).catch(() => {
+        localStorage.setItem(NOVAGRAM_DEVICE_ACTIVE_KEY, '1'); // roll back
+      });
+    }
+  }, [authState]);
 
   useUnreadReminder();
 
