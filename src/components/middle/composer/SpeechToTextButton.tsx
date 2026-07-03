@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef, useState } from '../../../lib/teact/teact';
-import { getActions } from '../../../global';
+import { getActions, withGlobal } from '../../../global';
 
 import type { SpeechRecognitionInstance } from '../../../util/browser/speechRecognition';
 
+import { selectSttLanguage } from '../../../global/selectors';
 import { IS_SPEECH_TO_TEXT_SUPPORTED, SpeechRecognitionClass } from '../../../util/browser/speechRecognition';
 import buildClassName from '../../../util/buildClassName';
 
@@ -18,7 +19,11 @@ type OwnProps = {
   onTextDictated: (text: string) => void;
 };
 
-const SpeechToTextButton = ({ className, onTextDictated }: OwnProps) => {
+type StateProps = {
+  sttLanguage?: string;
+};
+
+const SpeechToTextButton = ({ className, sttLanguage, onTextDictated }: OwnProps & StateProps) => {
   const { showNotification } = getActions();
 
   const recognitionRef = useRef<SpeechRecognitionInstance>();
@@ -42,7 +47,7 @@ const SpeechToTextButton = ({ className, onTextDictated }: OwnProps) => {
     if (!SpeechRecognitionClass) return;
 
     const recognition = new SpeechRecognitionClass();
-    recognition.lang = navigator.language;
+    recognition.lang = sttLanguage ?? navigator.language;
     recognition.continuous = false;
     recognition.interimResults = false;
 
@@ -103,4 +108,6 @@ const SpeechToTextButton = ({ className, onTextDictated }: OwnProps) => {
   );
 };
 
-export default memo(SpeechToTextButton);
+export default memo(withGlobal<OwnProps>((global): Complete<StateProps> => ({
+  sttLanguage: selectSttLanguage(global),
+}))(SpeechToTextButton));
