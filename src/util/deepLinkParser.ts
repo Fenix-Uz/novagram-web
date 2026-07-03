@@ -119,7 +119,7 @@ interface TonModalLink {
 
 interface SettingsScreenLink {
   type: 'settings';
-  screen?: 'devices' | 'folders' | 'language' | 'privacy' | 'editProfile' | 'theme';
+  screen?: 'devices' | 'folders' | 'language' | 'privacy' | 'editProfile' | 'theme' | 'novagram_pro';
 }
 
 interface OAuthLink {
@@ -772,6 +772,8 @@ function buildSettingsScreen(screenParam: string) {
       return 'editProfile';
     case 'theme':
       return 'theme';
+    case 'novagram_pro':
+      return 'novagram_pro';
     default:
       break;
   }

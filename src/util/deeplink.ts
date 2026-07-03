@@ -106,6 +106,9 @@ export const processDeepLink = (url: string, linkContext?: LinkContext): boolean
           case 'theme':
             actions.openSettingsScreen({ screen: SettingsScreens.General });
             return true;
+          case 'novagram_pro':
+            actions.openSettingsScreen({ screen: SettingsScreens.NovagramPro });
+            return true;
         }
         break;
       case 'stars':
