@@ -1,3 +1,14 @@
+.settings-folders-recommended-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-folders-add-all-btn {
+  flex-shrink: 0;
+  margin-inline-start: 0.5rem;
+}
+
 .settings-folders-recommended-item {
   display: flex;
   gap: 1rem;

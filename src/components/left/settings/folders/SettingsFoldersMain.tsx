@@ -181,6 +181,20 @@ const SettingsFoldersMain = ({
     addChatFolder({ folder });
   }, [foldersById, maxFolders, addChatFolder, openLimitReachedModal]);
 
+  const handleAddAllRecommended = useLastCallback(() => {
+    const currentCount = Object.keys(foldersById).length;
+    const slotsRemaining = Math.max(0, maxFolders - 1 - currentCount);
+    const willExceedLimit = recommendedChatFolders!.length > slotsRemaining;
+
+    recommendedChatFolders!.slice(0, slotsRemaining).forEach((folder) => {
+      addChatFolder({ folder });
+    });
+
+    if (willExceedLimit) {
+      openLimitReachedModal({ limit: 'dialogFilters' });
+    }
+  });
+
   const handleToggleTags = useCallback(() => {
     if (!isPremium) {
       return;
@@ -370,8 +384,24 @@ const SettingsFoldersMain = ({
 
       {(recommendedChatFolders && Boolean(recommendedChatFolders.length)) && (
         <>
-          <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
-            {lang('FilterRecommended')}
+          <IslandTitle
+            dir={lang.isRtl ? 'rtl' : undefined}
+            className="settings-folders-recommended-header"
+          >
+            <span>{lang('FilterRecommended')}</span>
+            {recommendedChatFolders.length > 1
+              && Object.keys(foldersById).length < maxFolders - 1 && (
+              <Button
+                className="settings-folders-add-all-btn"
+                color="primary"
+                size="tiny"
+                pill
+                onClick={handleAddAllRecommended}
+                isRtl={lang.isRtl}
+              >
+                {lang('FolderAddAllRecommended')}
+              </Button>
+            )}
           </IslandTitle>
           <Island>
             {recommendedChatFolders.map((folder) => (
