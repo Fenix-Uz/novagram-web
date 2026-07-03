@@ -4,14 +4,13 @@ import type { ActionReturnType, GlobalState } from '../../types';
 
 import {
   ANIMATION_WAVE_MIN_INTERVAL,
-  DEBUG, GLOBAL_STATE_CACHE_CUSTOM_EMOJI_LIMIT, INACTIVE_MARKER, PAGE_TITLE,
+  GLOBAL_STATE_CACHE_CUSTOM_EMOJI_LIMIT, INACTIVE_MARKER, PAGE_TITLE,
   PAGE_TITLE_TAURI,
 } from '../../../config';
 import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_WAVE_TRANSFORM_SUPPORTED } from '../../../util/browser/windowEnvironment';
 import { getAllMultitabTokens, getCurrentTabId, reestablishMasterToSelf } from '../../../util/establishMultitabRole';
 import { getAllNotificationsCount } from '../../../util/folderManager';
-import getIsAppUpdateNeeded from '../../../util/getIsAppUpdateNeeded';
 import { shouldShowErrorDialog } from '../../../util/getReadableErrorText';
 import { compact, unique } from '../../../util/iteratees';
 import { refreshFromCache } from '../../../util/localization';
@@ -45,7 +44,6 @@ import { selectDraft, selectEditingId } from '../../selectors/threads';
 
 import { getIsMobile, getIsTablet } from '../../../hooks/useAppLayout';
 
-export const APP_VERSION_URL = 'version.txt';
 const FLOOD_PREMIUM_WAIT_NOTIFICATION_DURATION = 6000;
 const MAX_STORED_EMOJIS = 8 * 4; // Represents four rows of recent emojis
 
@@ -741,29 +739,6 @@ addActionHandler('closeMapModal', (global, actions, payload): ActionReturnType =
   return updateTabState(global, {
     mapModal: undefined,
   }, tabId);
-});
-
-addActionHandler('checkAppVersion', (global): ActionReturnType => {
-  fetch(`${APP_VERSION_URL}?${Date.now()}`)
-    .then((response) => response.text())
-    .then((version) => {
-      version = version.trim();
-
-      if (getIsAppUpdateNeeded(version, APP_VERSION)) {
-        global = getGlobal();
-        global = {
-          ...global,
-          isAppUpdateAvailable: true,
-        };
-        setGlobal(global);
-      }
-    })
-    .catch((err) => {
-      if (DEBUG) {
-        // eslint-disable-next-line no-console
-        console.error('[checkAppVersion failed] ', err);
-      }
-    });
 });
 
 addActionHandler('afterHangUp', (global): ActionReturnType => {

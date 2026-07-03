@@ -85,20 +85,4 @@
     overflow-y: auto;
     height: 100%;
   }
-
-  .btn-update {
-    position: absolute;
-    z-index: var(--z-chat-float-button);
-    bottom: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-
-    margin: 0 auto;
-
-    white-space: nowrap;
-
-    &.opacity-transition {
-      transition: background-color 0.2s, color 0.2s, opacity 0.15s ease;
-    }
-  }
 }

@@ -161,7 +161,6 @@ type StateProps = {
   isBackgroundBlurred?: boolean;
 };
 
-const APP_OUTDATED_TIMEOUT_MS = 5 * 60 * 1000; // 5 min
 const CALL_BUNDLE_LOADING_DELAY_MS = 5000; // 5 sec
 
 let DEBUG_isLogged = false;
@@ -254,7 +253,6 @@ const Main = ({
     loadGenericEmojiEffects,
     closePaymentModal,
     clearReceipt,
-    checkAppVersion,
     openThread,
     toggleLeftColumn,
     loadRecentEmojiStatuses,
@@ -318,8 +316,6 @@ const Main = ({
     }
   }, [isMobile]);
 
-  useInterval(checkAppVersion, isMasterTab ? APP_OUTDATED_TIMEOUT_MS : undefined, true);
-
   // Initial API calls
   useEffect(() => {
     if (isMasterTab && isSynced) {
@@ -329,7 +325,6 @@ const Main = ({
       loadPeerColors();
       initMain();
       loadContactList();
-      checkAppVersion();
       loadAuthorizations();
       loadPasswordInfo();
     }

@@ -103,7 +103,6 @@ export type GlobalState = {
   currentUserId?: string;
   isSyncing?: boolean;
   isAppConfigLoaded?: boolean;
-  isAppUpdateAvailable?: boolean;
   isSynced?: boolean;
   isFetchingDifference?: boolean;
   leftColumnWidth?: number;
