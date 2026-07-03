@@ -34,6 +34,7 @@ type Params = {
   chatFoldersById: Record<number, ApiChatFolder>;
   maxFolders: number;
   noEmoticons?: boolean;
+  noTitles?: boolean;
 } & ({
   isReadOnly?: false;
   maxChatLists: number;
@@ -50,6 +51,7 @@ const useFolderTabs = (params: Params) => {
     chatFoldersById,
     maxFolders,
     noEmoticons,
+    noTitles,
     isReadOnly,
   } = params;
 
@@ -231,9 +233,12 @@ const useFolderTabs = (params: Params) => {
 
       const folderName: TeactNode[] | string = renderTextWithEntities(folderNameOptions);
 
+      // Hide title only when noTitles is set AND the folder has an icon to show instead
+      const effectiveTitle = (noTitles && folderIcon) ? '' : folderName;
+
       return {
         id,
-        title: folderName,
+        title: effectiveTitle,
         badgeCount: folderCountersById[id]?.chatsCount,
         isBadgeActive: Boolean(folderCountersById[id]?.notificationsCount),
         isBlocked,
@@ -244,7 +249,7 @@ const useFolderTabs = (params: Params) => {
     });
   }, [
     displayedFolders, maxFolders, folderCountersById, lang, chatFoldersById, maxChatLists, folderInvitesById,
-    maxFolderInvites, folderUnreadChatsCountersById, isReadOnly, sidebarMode, isMobile, noEmoticons,
+    maxFolderInvites, folderUnreadChatsCountersById, isReadOnly, sidebarMode, isMobile, noEmoticons, noTitles,
   ]);
 
   return {

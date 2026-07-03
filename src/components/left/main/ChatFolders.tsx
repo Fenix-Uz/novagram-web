@@ -5,10 +5,10 @@ import { getActions, withGlobal } from '../../../global';
 import type { ApiChatFolder, ApiChatlistExportedInvite } from '../../../api/types';
 import type { GlobalState } from '../../../global/types';
 import type { FolderEditDispatch } from '../../../hooks/reducers/useFoldersReducer';
-import type { AnimationLevel } from '../../../types';
+import type { AnimationLevel, FolderTabStyle } from '../../../types';
 
 import { ALL_FOLDER_ID } from '../../../config';
-import { selectTabState } from '../../../global/selectors';
+import { selectShouldHideFolders, selectShouldShowStories, selectTabState } from '../../../global/selectors';
 import { selectCurrentLimit } from '../../../global/selectors/limits';
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { IS_TOUCH_ENV } from '../../../util/browser/windowEnvironment';
@@ -51,6 +51,9 @@ type StateProps = {
   hasArchivedStories?: boolean;
   archiveSettings: GlobalState['archiveSettings'];
   isStoryRibbonShown?: boolean;
+  shouldHideFolders?: boolean;
+  shouldShowStories?: boolean;
+  folderTabStyle?: FolderTabStyle;
 };
 
 const SAVED_MESSAGES_HOTKEY = '0';
@@ -74,6 +77,9 @@ const ChatFolders: FC<OwnProps & StateProps> = ({
   archiveSettings,
   isStoryRibbonShown,
   isFoldersSidebarShown,
+  shouldHideFolders,
+  shouldShowStories,
+  folderTabStyle,
 }) => {
   const {
     loadChatFolders,
@@ -101,7 +107,7 @@ const ChatFolders: FC<OwnProps & StateProps> = ({
     shouldRender: shouldRenderStoryRibbon,
     getIsClosing: getIsStoryRibbonClosing,
   } = useShowTransition({
-    isOpen: isStoryRibbonShown,
+    isOpen: isStoryRibbonShown && shouldShowStories !== false,
     className: false,
     withShouldRender: true,
   });
@@ -115,9 +121,13 @@ const ChatFolders: FC<OwnProps & StateProps> = ({
     });
   });
 
+  const noEmoticons = folderTabStyle === 'text' || !folderTabStyle;
+  const noTitles = folderTabStyle === 'icon';
+
   const { displayedFolders, folderTabs } = useFolderTabs({
     sidebarMode: false,
-    noEmoticons: true,
+    noEmoticons,
+    noTitles,
     orderedFolderIds,
     chatFoldersById,
     maxFolders,
@@ -244,7 +254,7 @@ const ChatFolders: FC<OwnProps & StateProps> = ({
   }
 
   const hasFolders = folderTabs && folderTabs.length > 1;
-  const shouldRenderFolders = hasFolders && !isFoldersSidebarShown;
+  const shouldRenderFolders = hasFolders && !isFoldersSidebarShown && !shouldHideFolders;
 
   return (
     <div
@@ -305,7 +315,7 @@ export default memo(withGlobal<OwnProps>(
       currentUserId,
       archiveSettings,
     } = global;
-    const { animationLevel } = selectSharedSettings(global);
+    const { animationLevel, folderTabStyle } = selectSharedSettings(global);
     const { shouldSkipHistoryAnimations, activeChatFolder } = selectTabState(global);
     const { storyViewer: { isRibbonShown: isStoryRibbonShown } } = selectTabState(global);
 
@@ -324,6 +334,9 @@ export default memo(withGlobal<OwnProps>(
       maxChatLists: selectCurrentLimit(global, 'chatlistJoined'),
       archiveSettings,
       isStoryRibbonShown,
+      shouldHideFolders: selectShouldHideFolders(global),
+      shouldShowStories: selectShouldShowStories(global),
+      folderTabStyle,
     };
   },
 )(ChatFolders));

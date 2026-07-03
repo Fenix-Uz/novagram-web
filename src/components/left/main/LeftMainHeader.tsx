@@ -13,6 +13,7 @@ import {
   selectCurrentMessageList,
   selectIsCurrentUserPremium,
   selectIsForumPanelOpen,
+  selectShouldShowStories,
   selectTabState,
   selectTheme,
 } from '../../../global/selectors';
@@ -66,6 +67,7 @@ type StateProps = {
   hasPasscode?: boolean;
   canSetPasscode?: boolean;
   isForumPanelOpen?: boolean;
+  shouldShowStories?: boolean;
 } & Pick<GlobalState, 'connectionState' | 'isSyncing' | 'isFetchingDifference'>;
 
 const CLEAR_DATE_SEARCH_PARAM = { date: undefined };
@@ -95,6 +97,7 @@ const LeftMainHeader = ({
   canSetPasscode,
   isFoldersSidebarShown,
   isForumPanelOpen,
+  shouldShowStories,
   onSearchQuery,
   onReset,
 }: OwnProps & StateProps) => {
@@ -284,7 +287,7 @@ const LeftMainHeader = ({
         >
           {searchContent}
           <StoryToggler
-            canShow={withStoryToggler}
+            canShow={withStoryToggler && shouldShowStories !== false}
           />
         </SearchInput>
         {isCurrentUserPremium && <StatusButton />}
@@ -345,6 +348,7 @@ export default memo(withGlobal<OwnProps>(
       hasPasscode: Boolean(global.passcode.hasPasscode),
       canSetPasscode: selectCanSetPasscode(global),
       isForumPanelOpen,
+      shouldShowStories: selectShouldShowStories(global),
     };
   },
 )(LeftMainHeader));

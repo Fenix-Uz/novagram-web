@@ -343,6 +343,7 @@ function unsafeMigrateCache(cached: GlobalState, initialState: GlobalState) {
       shouldCollectDebugLogs: untypedCached.settings.byKey.shouldCollectDebugLogs,
       shouldDebugExportedSenders: untypedCached.settings.byKey.shouldDebugExportedSenders,
       shouldWarnAboutFiles: untypedCached.settings.byKey.shouldWarnAboutFiles,
+      folderTabStyle: 'text',
     };
   }
 
@@ -370,6 +371,10 @@ function unsafeMigrateCache(cached: GlobalState, initialState: GlobalState) {
 
   if (!cachedSharedSettings.foldersPosition) {
     cachedSharedSettings.foldersPosition = FOLDERS_POSITION_DEFAULT;
+  }
+
+  if (!cachedSharedSettings.folderTabStyle) {
+    cachedSharedSettings.folderTabStyle = 'text';
   }
 
   if (!cached.appConfig) {

@@ -1,6 +1,6 @@
 import type { ApiLanguage } from '../../api/types';
 import type {
-  AnimationLevel, FoldersPosition, PerformanceType, Point, Size, ThemeKey, TimeFormat,
+  AnimationLevel, FoldersPosition, FolderTabStyle, PerformanceType, Point, Size, ThemeKey, TimeFormat,
 } from '../../types';
 
 export interface SharedState {
@@ -17,6 +17,7 @@ export interface SharedSettings {
   messageTextSize: number;
   animationLevel: AnimationLevel;
   foldersPosition: FoldersPosition;
+  folderTabStyle: FolderTabStyle;
   // This can be deleted after September 2025, along with the corresponding migration
   wasAnimationLevelSetManually?: boolean;
   messageSendKeyCombo: 'enter' | 'ctrl-enter';
