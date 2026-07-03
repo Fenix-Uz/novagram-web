@@ -27,6 +27,7 @@ import {
   isSystemBot,
 } from '../../global/helpers';
 import {
+  selectAutoTranslateEnabled,
   selectBot,
   selectCanTranslateChat,
   selectChat,
@@ -154,6 +155,7 @@ type StateProps = {
   canTranslate?: boolean;
   translationLanguage?: string;
   shouldAutoTranslate?: boolean;
+  autoTranslateEnabled?: boolean;
   isActive?: boolean;
   canManageBotForumTopics?: boolean;
   shouldScrollToBottom?: boolean;
@@ -256,6 +258,7 @@ const MessageList = ({
   canTranslate,
   translationLanguage,
   shouldAutoTranslate,
+  autoTranslateEnabled,
   reactionPollingPause,
   isQuickPreview,
   onIntersectPinnedMessage,
@@ -414,6 +417,12 @@ const MessageList = ({
     if (!shouldAutoTranslate || !canTranslate) return;
     requestChatTranslation({ chatId, toLanguageCode: translationLanguage });
   }, [shouldAutoTranslate, canTranslate, translationLanguage, chatId]);
+
+  // Apply user-level auto-translate setting for every opened chat
+  useEffect(() => {
+    if (!autoTranslateEnabled || !canTranslate) return;
+    requestChatTranslation({ chatId, toLanguageCode: translationLanguage });
+  }, [autoTranslateEnabled, canTranslate, translationLanguage, chatId]);
 
   useNativeCopySelectedMessages(copyMessagesByIds);
 
@@ -1324,6 +1333,7 @@ export default memo(withGlobal<OwnProps>(
       canTranslate,
       translationLanguage,
       shouldAutoTranslate,
+      autoTranslateEnabled: selectAutoTranslateEnabled(global),
       canManageBotForumTopics: chat.isBotForum && user?.canManageBotForumTopics,
       shouldScrollToBottom,
       reactionPollingPause: global.reactionPollingPause,
