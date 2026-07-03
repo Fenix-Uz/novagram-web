@@ -44,6 +44,7 @@ import {
   selectPeer,
   selectPeerStory,
   selectSender,
+  selectShouldShowMutualContactSymbol,
   selectTabState,
   selectTopicFromMessage,
   selectTopicsInfo,
@@ -130,6 +131,7 @@ type StateProps = {
   orderedFolderIds?: number[];
   chatFoldersById?: Record<number, ApiChatFolder>;
   areTagsEnabled?: boolean;
+  shouldShowMutualContactSymbol?: boolean;
 };
 
 const Chat: FC<OwnProps & StateProps> = ({
@@ -172,6 +174,7 @@ const Chat: FC<OwnProps & StateProps> = ({
   orderedFolderIds,
   chatFoldersById,
   areTagsEnabled,
+  shouldShowMutualContactSymbol,
   withTags,
   isFoldersSidebarShown,
   onDragEnter,
@@ -469,6 +472,7 @@ const Chat: FC<OwnProps & StateProps> = ({
             withStatusTextColor={isSelected}
           />
           {isMuted && !isSavedDialog && <Icon name="muted" />}
+          {shouldShowMutualContactSymbol && user?.isMutualContact && <Icon name="add-user" />}
           <div className="separator" />
           {lastMessage && (
             <LastMessageMeta
@@ -608,6 +612,7 @@ export default memo(withGlobal<OwnProps>(
       orderedFolderIds: global.chatFolders.orderedIds,
       chatFoldersById: global.chatFolders.byId,
       areTagsEnabled: areTagsEnabled && isPremium,
+      shouldShowMutualContactSymbol: selectShouldShowMutualContactSymbol(global),
     };
   },
 )(Chat));
