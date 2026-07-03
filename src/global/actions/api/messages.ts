@@ -3030,6 +3030,28 @@ addActionHandler('translateMessages', (global, actions, payload): ActionReturnTy
   return global;
 });
 
+addActionHandler('sendTranslatedMessage', async (global, actions, payload): Promise<void> => {
+  const {
+    messageList, text, entities, isSilent, scheduledAt, tabId = getCurrentTabId(),
+  } = payload;
+  const toLanguageCode = selectTranslationLanguage(global);
+
+  const result = await callApi('translateText', {
+    text: [{ text, entities }],
+    toLanguageCode,
+  });
+
+  const translated = result?.[0];
+  actions.sendMessage({
+    messageList,
+    text: translated?.text ?? text,
+    entities: translated?.entities ?? entities,
+    isSilent,
+    scheduledAt,
+    tabId,
+  });
+});
+
 addActionHandler('summarizeMessage', async (global, actions, payload): Promise<void> => {
   const {
     chatId, id, toLanguageCode, onError,

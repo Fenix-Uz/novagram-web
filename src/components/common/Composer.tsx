@@ -38,7 +38,7 @@ import type {
   ThemeKey,
   ThreadId,
 } from '../../types';
-import { ApiMediaFormat, MAIN_THREAD_ID } from '../../api/types';
+import { ApiMediaFormat, ApiMessageEntityTypes, MAIN_THREAD_ID } from '../../api/types';
 
 import {
   BASE_EMOJI_KEYWORD_LANG,
@@ -72,6 +72,9 @@ import {
 import { getChatNotifySettings } from '../../global/helpers/notifications';
 import { getPeerTitle } from '../../global/helpers/peers';
 import {
+  selectAutoStickerEnabled,
+  selectAutoTextContent,
+  selectAutoTextEnabled,
   selectBot,
   selectCanPlayAnimatedEmojis,
   selectCanScheduleUntilOnline,
@@ -98,8 +101,10 @@ import {
   selectPerformanceSettingsValue,
   selectRequestedDraft,
   selectRequestedDraftFiles,
+  selectSendTranslateConfirmEnabled,
   selectShouldEnableSpeechToText,
   selectTabState,
+  selectTextStyle,
   selectTheme,
   selectTopicFromMessage,
   selectUser,
@@ -200,6 +205,7 @@ import WebPagePreview from '../middle/composer/WebPagePreview';
 import MessageEffect from '../middle/message/MessageEffect';
 import ReactionSelector from '../middle/message/reactions/ReactionSelector';
 import Button from '../ui/Button';
+import ConfirmDialog from '../ui/ConfirmDialog';
 import ResponsiveHoverButton from '../ui/ResponsiveHoverButton';
 import Spinner from '../ui/Spinner';
 import TextTimer from '../ui/TextTimer';
@@ -317,6 +323,13 @@ type StateProps = {
   maxMessageLength: number;
   shouldPaidMessageAutoApprove?: boolean;
   isSilentPosting?: boolean;
+  textStyle?: 'bold' | 'italic' | 'code';
+  autoTextEnabled?: boolean;
+  autoTextContent?: string;
+  sendTranslateConfirmEnabled?: boolean;
+  autoStickerEnabled?: boolean;
+  autoStickerFirstFavorite?: ApiSticker;
+  shouldConfirmBeforeSend?: boolean;
   isPaymentMessageConfirmDialogOpen: boolean;
   starsBalance: number;
   isStarsBalanceModalOpen: boolean;
@@ -445,6 +458,13 @@ const Composer = ({
   shouldPlayEffect,
   maxMessageLength,
   isSilentPosting,
+  textStyle,
+  autoTextEnabled,
+  autoTextContent,
+  sendTranslateConfirmEnabled,
+  autoStickerEnabled,
+  autoStickerFirstFavorite,
+  shouldConfirmBeforeSend,
   isPaymentMessageConfirmDialogOpen,
   starsBalance,
   isStarsBalanceModalOpen,
@@ -492,6 +512,7 @@ const Composer = ({
     updateDraftSuggestedPostInfo,
     updateShouldSaveAttachmentsCompression,
     applyDefaultAttachmentsCompression,
+    sendTranslatedMessage,
   } = getActions();
 
   const oldLang = useOldLang();
@@ -736,6 +757,28 @@ const Composer = ({
     editedMessage: editingMessage,
     shouldSendInHighQuality: attachmentSettings.shouldSendInHighQuality,
   });
+
+  const [isTranslateConfirmOpen, openTranslateConfirm, closeTranslateConfirm] = useFlag();
+  const translateConfirmPayloadRef = useRef<{
+    isSilent: boolean;
+    scheduledAt?: number;
+    scheduleRepeatPeriod?: number;
+  }>();
+
+  const [isVoiceConfirmOpen, openVoiceConfirm, closeVoiceConfirm] = useFlag();
+  const [isStickerConfirmOpen, openStickerConfirm, closeStickerConfirm] = useFlag();
+  const [pendingVoiceAttachment, setPendingVoiceAttachment] = useState<ApiAttachment | undefined>();
+  const voiceConfirmPayloadRef = useRef<{
+    isSilent: boolean;
+    scheduledAt?: number;
+    scheduleRepeatPeriod?: number;
+  }>();
+  const pendingStickerArgsRef = useRef<{
+    sticker: ApiSticker;
+    isSilent?: boolean;
+    shouldPreserveInput: boolean;
+    canUpdateStickerSetsOrder?: boolean;
+  }>();
 
   const mediaEditRequestRef = useRef<number>();
   useEffect(() => {
@@ -1281,7 +1324,21 @@ const Composer = ({
       scheduledAt?: number,
       scheduleRepeatPeriod?: number,
     ) => {
-      const { text, entities } = parseHtmlAsFormattedText(getHtml());
+      const { text: rawText, entities: rawEntities = [] } = parseHtmlAsFormattedText(getHtml());
+
+      // Apply per-message text style if no formatting entities are present
+      let entities: ApiMessageEntity[] = rawEntities;
+      if (textStyle && rawEntities.length === 0 && rawText) {
+        const entityType = textStyle === 'bold' ? ApiMessageEntityTypes.Bold
+          : textStyle === 'italic' ? ApiMessageEntityTypes.Italic
+            : ApiMessageEntityTypes.Code;
+        entities = [{ offset: 0, length: rawText.length, type: entityType }];
+      }
+
+      // Append auto-text suffix after all entity spans
+      const text = (autoTextEnabled && autoTextContent?.trim())
+        ? `${rawText}\n${autoTextContent.trim()}`
+        : rawText;
 
       if (currentAttachments.length) {
         if (canSendAttachments(currentAttachments)) {
@@ -1325,6 +1382,11 @@ const Composer = ({
           webPageMediaSize: attachmentSettings.webPageMediaSize,
           webPageUrl: hasWebPagePreview ? webPagePreview.url : undefined,
         });
+
+        // Send the first favorited sticker automatically after the text message
+        if (autoStickerEnabled && autoStickerFirstFavorite && currentMessageList) {
+          sendMessage({ messageList: currentMessageList, sticker: autoStickerFirstFavorite, isSilent });
+        }
       }
 
       lastMessageSendTimeSecondsRef.current = getServerTime();
@@ -1342,6 +1404,74 @@ const Composer = ({
       });
     },
   );
+
+  const handleTranslateAndSend = useLastCallback(() => {
+    const payload = translateConfirmPayloadRef.current;
+    closeTranslateConfirm();
+    if (!payload || !currentMessageList) return;
+    const { text, entities } = parseHtmlAsFormattedText(getHtml());
+    sendTranslatedMessage({
+      messageList: currentMessageList,
+      text,
+      entities,
+      isSilent: payload.isSilent,
+      scheduledAt: payload.scheduledAt,
+    });
+    translateConfirmPayloadRef.current = undefined;
+    clearDraft({ chatId, threadId, isLocalOnly: true });
+    requestMeasure(() => {
+      resetComposer();
+    });
+  });
+
+  const handleSendAsIs = useLastCallback(() => {
+    const payload = translateConfirmPayloadRef.current;
+    closeTranslateConfirm();
+    if (!payload) return;
+    handleSendCore([], payload.isSilent, payload.scheduledAt, payload.scheduleRepeatPeriod);
+    translateConfirmPayloadRef.current = undefined;
+  });
+
+  const handleVoiceConfirm = useLastCallback(() => {
+    closeVoiceConfirm();
+    const attachment = pendingVoiceAttachment;
+    setPendingVoiceAttachment(undefined);
+    if (!attachment) return;
+    const payload = voiceConfirmPayloadRef.current;
+    voiceConfirmPayloadRef.current = undefined;
+    handleSendCore([attachment], payload?.isSilent ?? false, payload?.scheduledAt, payload?.scheduleRepeatPeriod);
+  });
+
+  const handleVoiceConfirmClose = useLastCallback(() => {
+    setPendingVoiceAttachment(undefined);
+    voiceConfirmPayloadRef.current = undefined;
+    closeVoiceConfirm();
+  });
+
+  const handleStickerConfirm = useLastCallback(() => {
+    closeStickerConfirm();
+    const args = pendingStickerArgsRef.current;
+    pendingStickerArgsRef.current = undefined;
+    if (!args) return;
+    handleActionWithPaymentConfirmation(
+      sendMessage,
+      {
+        messageList: currentMessageList,
+        sticker: args.sticker,
+        isSilent: args.isSilent ?? false,
+        shouldUpdateStickerSetOrder: shouldUpdateStickerSetOrder && args.canUpdateStickerSetsOrder,
+      },
+    );
+    clearDraft({ chatId, threadId, isLocalOnly: true });
+    requestMeasure(() => {
+      resetComposer(args.shouldPreserveInput);
+    });
+  });
+
+  const handleStickerConfirmClose = useLastCallback(() => {
+    pendingStickerArgsRef.current = undefined;
+    closeStickerConfirm();
+  });
 
   const handleSend = useLastCallback(async (
     isSilent = false,
@@ -1366,6 +1496,22 @@ const Composer = ({
           blob,
           { voice: { duration, waveform }, ttlSeconds },
         )];
+        if (shouldConfirmBeforeSend) {
+          setPendingVoiceAttachment(currentAttachments[0]);
+          voiceConfirmPayloadRef.current = { isSilent, scheduledAt, scheduleRepeatPeriod };
+          openVoiceConfirm();
+          return;
+        }
+      }
+    }
+
+    // Offer translation before sending if the setting is enabled and there is text
+    if (sendTranslateConfirmEnabled && !currentAttachments.length) {
+      const { text } = parseHtmlAsFormattedText(getHtml());
+      if (text.trim()) {
+        translateConfirmPayloadRef.current = { isSilent, scheduledAt, scheduleRepeatPeriod };
+        openTranslateConfirm();
+        return;
       }
     }
 
@@ -1579,6 +1725,9 @@ const Composer = ({
           resetComposer(shouldPreserveInput);
         });
       });
+    } else if (shouldConfirmBeforeSend) {
+      pendingStickerArgsRef.current = { sticker, isSilent, shouldPreserveInput, canUpdateStickerSetsOrder };
+      openStickerConfirm();
     } else {
       handleActionWithPaymentConfirmation(
         sendMessage,
@@ -2672,6 +2821,30 @@ const Composer = ({
         setAutoApprove={setShouldPaidMessageAutoApprove}
         confirmHandler={paymentMessageConfirmDialogHandler}
       />
+      <ConfirmDialog
+        isOpen={isTranslateConfirmOpen}
+        title={lang('SendTranslateConfirmTitle')}
+        text={lang('SendTranslateConfirmText')}
+        confirmLabel={lang('TranslateAndSend')}
+        confirmHandler={handleTranslateAndSend}
+        onClose={handleSendAsIs}
+      />
+      <ConfirmDialog
+        isOpen={isVoiceConfirmOpen}
+        title={lang('SendConfirmTitle')}
+        text={lang('SendConfirmVoiceText')}
+        confirmLabel={lang('SendConfirmButton')}
+        confirmHandler={handleVoiceConfirm}
+        onClose={handleVoiceConfirmClose}
+      />
+      <ConfirmDialog
+        isOpen={isStickerConfirmOpen}
+        title={lang('SendConfirmTitle')}
+        text={lang('SendConfirmStickerText')}
+        confirmLabel={lang('SendConfirmButton')}
+        confirmHandler={handleStickerConfirm}
+        onClose={handleStickerConfirmClose}
+      />
     </div>
   );
 };
@@ -2853,6 +3026,13 @@ export default memo(withGlobal<OwnProps>(
       paidMessagesStars,
       shouldPaidMessageAutoApprove,
       isSilentPosting,
+      textStyle: selectTextStyle(global),
+      autoTextEnabled: selectAutoTextEnabled(global),
+      autoTextContent: selectAutoTextContent(global),
+      sendTranslateConfirmEnabled: selectSendTranslateConfirmEnabled(global),
+      autoStickerEnabled: selectAutoStickerEnabled(global),
+      autoStickerFirstFavorite: global.stickers.favorite.stickers[0],
+      shouldConfirmBeforeSend: Boolean(global.settings.byKey.shouldConfirmBeforeSend),
       isPaymentMessageConfirmDialogOpen: tabState.isPaymentMessageConfirmDialogOpen
         && !tabState.aiMessageEditorModal
         && !tabState.pollModal
