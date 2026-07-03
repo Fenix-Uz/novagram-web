@@ -178,6 +178,7 @@ type StateProps = {
   chatInfo: TabState['chatInfo'];
   animationLevel: AnimationLevel;
   shouldWarnAboutFiles?: boolean;
+  shouldBlockDangerousFiles?: boolean;
   similarChannels?: string[];
   similarBots?: string[];
   botPreviewMedia?: ApiBotPreviewMedia[];
@@ -310,6 +311,7 @@ const Profile = ({
   isChatProtected,
   animationLevel,
   shouldWarnAboutFiles,
+  shouldBlockDangerousFiles,
   similarChannels,
   similarBots,
   isCurrentUserPremium,
@@ -1082,6 +1084,7 @@ const Profile = ({
               onDateClick={handleMessageFocus}
               message={messagesById[id]}
               shouldWarnAboutFiles={shouldWarnAboutFiles}
+              shouldBlockDangerousFiles={shouldBlockDangerousFiles}
               onMediaClick={handleSelectMedia}
               contextActions={getMessageContextActions(messagesById[id])}
             />
@@ -1413,6 +1416,7 @@ export default memo(withGlobal<OwnProps>(
     const { isOwnProfile } = chatInfo;
 
     const { animationLevel, shouldWarnAboutFiles } = selectSharedSettings(global);
+    const shouldBlockDangerousFiles = Boolean(global.settings.byKey.shouldBlockDangerousFiles);
 
     const { currentType: mediaSearchType, resultsByType } = selectCurrentSharedMediaSearch(global) || {};
     const { foundIds } = (resultsByType && mediaSearchType && resultsByType[mediaSearchType]) || {};
@@ -1512,6 +1516,7 @@ export default memo(withGlobal<OwnProps>(
       chatInfo,
       animationLevel,
       shouldWarnAboutFiles,
+      shouldBlockDangerousFiles,
       similarChannels: similarChannelIds,
       similarBots: similarBotsIds,
       botPreviewMedia,

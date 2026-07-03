@@ -13,12 +13,13 @@ import {
   getMediaTransferState,
   isDocumentVideo,
 } from '../../global/helpers';
-import { isIpRevealingMedia } from '../../util/media/ipRevealingMedia';
+import { isDangerousFile, isIpRevealingMedia } from '../../util/media/ipRevealingMedia';
 import { getDocumentExtension, getDocumentHasPreview } from './helpers/documentInfo';
 import { preloadDocumentMedia } from './helpers/preloadDocumentMedia';
 
 import useFlag from '../../hooks/useFlag';
 import { useIsIntersecting } from '../../hooks/useIntersectionObserver';
+import useLang from '../../hooks/useLang';
 import useLastCallback from '../../hooks/useLastCallback';
 import useMediaWithLoadProgress from '../../hooks/useMediaWithLoadProgress';
 import useOldLang from '../../hooks/useOldLang';
@@ -41,6 +42,7 @@ type OwnProps = {
   autoLoadFileMaxSizeMb?: number;
   isDownloading?: boolean;
   shouldWarnAboutFiles?: boolean;
+  shouldBlockDangerousFiles?: boolean;
   id?: string;
   onCancelUpload?: NoneToVoidFunction;
   contextActions?: MenuItemContextAction[];
@@ -69,6 +71,7 @@ const Document = ({
   isSelected,
   isSelectable,
   shouldWarnAboutFiles,
+  shouldBlockDangerousFiles,
   isDownloading,
   message,
   id,
@@ -82,7 +85,9 @@ const Document = ({
   const ref = useRef<HTMLDivElement>();
 
   const oldLang = useOldLang();
+  const lang = useLang();
   const [isFileIpDialogOpen, openFileIpDialog, closeFileIpDialog] = useFlag();
+  const [isDangerousFileDialogOpen, openDangerousFileDialog, closeDangerousFileDialog] = useFlag();
   const [shouldNotWarnAboutFiles, setShouldNotWarnAboutFiles] = useState(false);
 
   const { fileName, size, mimeType } = document;
@@ -179,6 +184,11 @@ const Document = ({
       return;
     }
 
+    if (isDangerousFile({ extension }) && shouldBlockDangerousFiles) {
+      openDangerousFileDialog();
+      return;
+    }
+
     handleDownload();
   });
 
@@ -229,6 +239,13 @@ const Document = ({
           onCheck={setShouldNotWarnAboutFiles}
         />
       </ConfirmDialog>
+      <ConfirmDialog
+        isOpen={isDangerousFileDialogOpen}
+        title={lang('BlockDangerousFilesConfirmTitle')}
+        text={lang('BlockDangerousFilesConfirmText')}
+        onClose={closeDangerousFileDialog}
+        confirmHandler={handleDownload}
+      />
     </>
   );
 };

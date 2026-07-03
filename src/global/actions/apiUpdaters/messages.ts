@@ -99,6 +99,7 @@ import {
   selectPinnedIds,
   selectScheduledIds,
   selectScheduledMessage,
+  selectShouldShowDeletedMessages,
   selectShouldStoreMessageEditHistory,
   selectTabState,
   selectTopic,
@@ -1520,6 +1521,8 @@ export function deleteMessages<T extends GlobalState>(
     const threadIdsToUpdate = new Set<ThreadId>();
     threadIdsToUpdate.add(MAIN_THREAD_ID);
 
+    const shouldShowDeletedMessages = selectShouldShowDeletedMessages(global);
+
     ids.forEach((id) => {
       global = updateChatMessage(global, chatId, id, {
         isDeleting: true,
@@ -1531,6 +1534,12 @@ export function deleteMessages<T extends GlobalState>(
 
       const message = selectChatMessage(global, chatId, id);
       if (!message) {
+        return;
+      }
+
+      // Tombstone incoming non-action messages instead of deleting when the feature is enabled
+      if (shouldShowDeletedMessages && !message.isOutgoing && !message.content.action) {
+        global = updateChatMessage(global, chatId, id, { isDeletedByPeer: true, isDeleting: undefined });
         return;
       }
 

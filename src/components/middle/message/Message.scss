@@ -845,3 +845,25 @@
 .media-inner {
   overflow: hidden;
 }
+
+// Tombstone bubble for ShowDeletedMessages feature
+.deleted-by-peer {
+  padding: 0.375rem 0.5rem 0.375rem;
+
+  .deleted-by-peer-original-text {
+    margin: 0 0 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    opacity: 0.5;
+    text-decoration: line-through;
+    word-break: break-word;
+  }
+
+  .deleted-by-peer-label {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    color: var(--color-text-secondary);
+    font-style: italic;
+  }
+}

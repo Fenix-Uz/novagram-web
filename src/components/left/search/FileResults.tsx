@@ -45,6 +45,7 @@ const FileResults: FC<OwnProps & StateProps> = ({
   foundIds,
   activeDownloads,
   shouldWarnAboutFiles,
+  shouldBlockDangerousFiles,
 }) => {
   const {
     searchMessagesGlobal,
@@ -117,6 +118,7 @@ const FileResults: FC<OwnProps & StateProps> = ({
               className="scroll-item"
               isDownloading={getIsDownloading(activeDownloads, message.content.document!)}
               shouldWarnAboutFiles={shouldWarnAboutFiles}
+              shouldBlockDangerousFiles={shouldBlockDangerousFiles}
               observeIntersection={observeIntersectionForMedia}
               onDateClick={handleMessageFocus}
             />

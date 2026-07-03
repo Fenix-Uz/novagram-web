@@ -7,6 +7,10 @@ const UNSAFE_EXTENSIONS = new Set([
   'htm', 'html', 'svg', 'kml', 'kmz', 'm4v', 'm3u', 'm3u8', 'xhtml', 'xml',
 ]);
 
+export const DANGEROUS_EXTENSIONS = new Set([
+  'apk', 'exe', 'scr', 'bat', 'cmd', 'com', 'msi', 'vbs', 'js', 'jar', 'dmg', 'app', 'lnk', 'reg',
+]);
+
 export function isIpRevealingMedia({ mimeType, extension }: { mimeType?: string; extension: string }) {
   const normalizedMimeType = mimeType?.split(';')[0].trim().toLowerCase();
   const normalizedMimeSubtype = normalizedMimeType?.split('/').pop()?.trim();
@@ -25,4 +29,8 @@ export function isIpRevealingMedia({ mimeType, extension }: { mimeType?: string;
   }
 
   return false;
+}
+
+export function isDangerousFile({ extension }: { extension: string }) {
+  return DANGEROUS_EXTENSIONS.has(extension.trim().toLowerCase());
 }

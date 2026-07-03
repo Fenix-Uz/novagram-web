@@ -33,7 +33,7 @@ import { getCurrentTabId } from '../../util/establishMultitabRole';
 import { findLast } from '../../util/iteratees';
 import { getMessageKey, isLocalMessageId } from '../../util/keys/messageKey';
 import { parseTranslationCacheKey } from '../../util/keys/translationKey';
-import { isIpRevealingMedia } from '../../util/media/ipRevealingMedia';
+import { isDangerousFile, isIpRevealingMedia } from '../../util/media/ipRevealingMedia';
 import { MEMO_EMPTY_ARRAY } from '../../util/memo';
 import { getServerTime } from '../../util/serverTime';
 import { getDocumentExtension } from '../../components/common/helpers/documentInfo';
@@ -1054,6 +1054,9 @@ function selectShouldDisplayReplyKeyboard<T extends GlobalState>(global: T, mess
 export function selectCanAutoLoadMedia<T extends GlobalState>(
   global: T, message: ApiMessage | ApiSponsoredMessage,
 ) {
+  const isAutoDownloadDisabled = global.settings.byKey.isAutoDownloadDisabled;
+  if (isAutoDownloadDisabled) return false;
+
   const chat = selectChat(global, message.chatId);
   if (!chat) {
     return undefined;
@@ -1221,6 +1224,26 @@ export function selectHasIpRevealingMedia<T extends GlobalState>(global: T, chat
       if (!extension) return false;
 
       return isIpRevealingMedia({ mimeType: document.mimeType, extension });
+    });
+}
+
+export function selectHasDangerousFileMedia<T extends GlobalState>(
+  global: T, chatId: string, messageIds: number[],
+) {
+  const messages = selectChatMessages(global, chatId);
+
+  return messageIds
+    .map((id) => messages[id])
+    .some((message) => {
+      if (!message) return false;
+
+      const document = getMessageDocument(message);
+      if (!document) return false;
+
+      const extension = getDocumentExtension(document);
+      if (!extension) return false;
+
+      return isDangerousFile({ extension });
     });
 }
 

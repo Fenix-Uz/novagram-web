@@ -11,7 +11,8 @@ import {
   selectCanDownloadSelectedMessages,
   selectCanForwardMessages,
   selectCanReportSelectedMessages, selectCurrentChat,
-  selectCurrentMessageList, selectHasIpRevealingMedia,
+  selectCurrentMessageList, selectHasDangerousFileMedia,
+  selectHasIpRevealingMedia,
   selectHasProtectedMessage,
   selectSelectedMessagesCount,
   selectTabState,
@@ -21,6 +22,7 @@ import buildClassName from '../../util/buildClassName';
 import captureKeyboardListeners from '../../util/captureKeyboardListeners';
 
 import useFlag from '../../hooks/useFlag';
+import useLang from '../../hooks/useLang';
 import useLastCallback from '../../hooks/useLastCallback';
 import useOldLang from '../../hooks/useOldLang';
 import usePreviousDeprecated from '../../hooks/usePreviousDeprecated';
@@ -52,6 +54,8 @@ type StateProps = {
   selectedMessageIds?: number[];
   shouldWarnAboutFiles?: boolean;
   hasIpRevealingMedia?: boolean;
+  shouldBlockDangerousFiles?: boolean;
+  hasDangerousFileMedia?: boolean;
 };
 
 const MessageSelectToolbar: FC<OwnProps & StateProps> = ({
@@ -70,6 +74,8 @@ const MessageSelectToolbar: FC<OwnProps & StateProps> = ({
   selectedMessageIds,
   shouldWarnAboutFiles,
   hasIpRevealingMedia,
+  shouldBlockDangerousFiles,
+  hasDangerousFileMedia,
 }) => {
   const {
     exitMessageSelectMode,
@@ -82,10 +88,12 @@ const MessageSelectToolbar: FC<OwnProps & StateProps> = ({
     setSharedSettingOption,
   } = getActions();
   const lang = useOldLang();
+  const newLang = useLang();
 
   useCopySelectedMessages(isActive);
 
   const [isFileIpDialogOpen, openFileIpDialog, closeFileIpDialog] = useFlag();
+  const [isDangerousFileDialogOpen, openDangerousFileDialog, closeDangerousFileDialog] = useFlag();
   const [shouldNotWarnAboutFiles, setShouldNotWarnAboutFiles] = useState(false);
 
   const handleExitMessageSelectMode = useLastCallback(() => {
@@ -130,6 +138,11 @@ const MessageSelectToolbar: FC<OwnProps & StateProps> = ({
   const handleMessageDownload = useLastCallback(() => {
     if (shouldWarnAboutFiles && hasIpRevealingMedia) {
       openFileIpDialog();
+      return;
+    }
+
+    if (shouldBlockDangerousFiles && hasDangerousFileMedia) {
+      openDangerousFileDialog();
       return;
     }
 
@@ -234,6 +247,13 @@ const MessageSelectToolbar: FC<OwnProps & StateProps> = ({
           onCheck={setShouldNotWarnAboutFiles}
         />
       </ConfirmDialog>
+      <ConfirmDialog
+        isOpen={isDangerousFileDialogOpen}
+        title={newLang('BlockDangerousFilesConfirmTitle')}
+        text={newLang('BlockDangerousFilesConfirmText')}
+        onClose={closeDangerousFileDialog}
+        confirmHandler={handleDownload}
+      />
     </>
   );
 };
@@ -254,6 +274,8 @@ export default memo(withGlobal<OwnProps>(
     const canForward = !isSchedule && chatId ? selectCanForwardMessages(global, chatId, selectedMessageIds) : false;
     const hasIpRevealingMedia = selectedMessageIds && chatId
       ? selectHasIpRevealingMedia(global, chatId, selectedMessageIds) : false;
+    const hasDangerousFileMedia = selectedMessageIds && chatId
+      ? selectHasDangerousFileMedia(global, chatId, selectedMessageIds) : false;
     const isShareMessageModalOpen = tabState.isShareMessageModalShown;
     const isAnyModalOpen = Boolean(isShareMessageModalOpen || tabState.requestedDraft
       || tabState.requestedAttachBotInChat || tabState.requestedAttachBotInstall || tabState.reportModal
@@ -272,6 +294,8 @@ export default memo(withGlobal<OwnProps>(
       isAnyModalOpen,
       shouldWarnAboutFiles,
       hasIpRevealingMedia,
+      shouldBlockDangerousFiles: Boolean(global.settings.byKey.shouldBlockDangerousFiles),
+      hasDangerousFileMedia,
     };
   },
 )(MessageSelectToolbar));

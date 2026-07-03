@@ -329,6 +329,7 @@ type StateProps = {
   isConnected: boolean;
   isLoadingComments?: boolean;
   shouldWarnAboutFiles?: boolean;
+  shouldBlockDangerousFiles?: boolean;
   senderBoosts?: number;
   tags?: Record<ApiReactionKey, ApiSavedReactionTag>;
   canTranscribeVoice?: boolean;
@@ -462,6 +463,7 @@ const Message = ({
   isConnected,
   getIsMessageListReady,
   shouldWarnAboutFiles,
+  shouldBlockDangerousFiles,
   senderBoosts,
   tags,
   canTranscribeVoice,
@@ -1447,6 +1449,7 @@ const Message = ({
             onCancelUpload={handleCancelUpload}
             isDownloading={isDownloading}
             shouldWarnAboutFiles={shouldWarnAboutFiles}
+            shouldBlockDangerousFiles={shouldBlockDangerousFiles}
           />
         )}
         {storyData && !isStoryMention && (
@@ -1625,6 +1628,7 @@ const Message = ({
         lastPlaybackTimestamp={lastPlaybackTimestamp}
         backgroundEmojiId={messageColorPeer?.color?.backgroundEmojiId}
         shouldWarnAboutFiles={shouldWarnAboutFiles}
+        shouldBlockDangerousFiles={shouldBlockDangerousFiles}
         autoLoadFileMaxSizeMb={autoLoadFileMaxSizeMb}
         onAudioPlay={handleAudioPlay}
         onMediaClick={handleMediaClick}
@@ -1941,6 +1945,32 @@ const Message = ({
 
   const additionalInlineButtons = suggestedPostButtons || openThreadButtons;
 
+  // Tombstone bubble for messages deleted by peer when ShowDeletedMessages feature is on
+  if (message.isDeletedByPeer) {
+    return (
+      <div
+        ref={ref}
+        id={getMessageHtmlId(message.id)}
+        className={containerClassName}
+        data-message-id={messageId}
+      >
+        <div
+          ref={bottomMarkerRef}
+          className="bottom-marker"
+          data-message-id={messageId}
+        />
+        <div className="message-content-wrapper">
+          <div className={buildClassName(contentClassName, 'deleted-by-peer')}>
+            {text?.text && (
+              <p className="deleted-by-peer-original-text">{text.text}</p>
+            )}
+            <p className="deleted-by-peer-label">{lang('DeletedMessageLabel')}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={ref}
@@ -2148,6 +2178,7 @@ export default memo(withGlobal<OwnProps>(
     const webPage = selectFullWebPageFromMessage(global, message);
 
     const { shouldWarnAboutFiles } = selectSharedSettings(global);
+    const shouldBlockDangerousFiles = Boolean(global.settings.byKey.shouldBlockDangerousFiles);
     const isChatWithUser = isUserId(chatId);
 
     const chat = selectChat(global, chatId);
@@ -2371,6 +2402,7 @@ export default memo(withGlobal<OwnProps>(
         && loadingThread?.loadingChatId === repliesThreadInfo?.originChannelId
         && loadingThread?.loadingMessageId === repliesThreadInfo?.originMessageId,
       shouldWarnAboutFiles,
+      shouldBlockDangerousFiles,
       outgoingStatus: isOutgoing
         ? selectOutgoingStatus(global, chatId, threadId, message.id, messageListType)
         : undefined,

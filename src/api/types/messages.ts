@@ -818,6 +818,7 @@ export interface ApiMessage {
 
   isTypingDraft?: boolean; // Local field
   wasTypingDraft?: boolean; // Local field
+  isDeletedByPeer?: boolean; // Local field — tombstoned incoming message (ShowDeletedMessages feature)
 }
 
 export interface ApiReactions {

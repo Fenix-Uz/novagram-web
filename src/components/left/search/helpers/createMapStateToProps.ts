@@ -19,6 +19,7 @@ export type StateProps = {
   activeDownloads: TabState['activeDownloads'];
   isChatProtected?: boolean;
   shouldWarnAboutFiles?: boolean;
+  shouldBlockDangerousFiles?: boolean;
 };
 
 export function createMapStateToProps(type: ApiGlobalMessageSearchType) {
@@ -54,6 +55,7 @@ export function createMapStateToProps(type: ApiGlobalMessageSearchType) {
       activeDownloads,
       isChatProtected: chatId ? selectChat(global, chatId)?.isProtected : undefined,
       shouldWarnAboutFiles,
+      shouldBlockDangerousFiles: Boolean(global.settings.byKey.shouldBlockDangerousFiles),
     };
   };
 }

@@ -324,11 +324,15 @@ export function deleteChatMessages<T extends GlobalState>(
 
   const shouldPreserveMedia = options?.shouldPreserveMedia;
   orderHistoryIds(messageIds);
+
+  // Split IDs: tombstoned messages (isDeletedByPeer) stay in the store; only toDelete get purged
+  const toDelete = messageIds.filter((id) => !byId[id]?.isDeletedByPeer);
+
   const updatedThreads = new Map<ThreadId, number[]>();
-  updatedThreads.set(MAIN_THREAD_ID, messageIds);
+  updatedThreads.set(MAIN_THREAD_ID, toDelete);
 
   const mediaIdsToRemove: number[] = [];
-  messageIds.forEach((messageId) => {
+  toDelete.forEach((messageId) => {
     const message = byId[messageId];
     if (!message) return;
     if (!shouldPreserveMedia) {
@@ -352,7 +356,7 @@ export function deleteChatMessages<T extends GlobalState>(
     global = clearMessageSummary(global, chatId, messageId);
   });
 
-  const deletedForwardedPosts = Object.values(pickTruthy(byId, messageIds)).filter(
+  const deletedForwardedPosts = Object.values(pickTruthy(byId, toDelete)).filter(
     ({ forwardInfo }) => forwardInfo?.isLinkedChannelPost,
   );
 
@@ -389,7 +393,7 @@ export function deleteChatMessages<T extends GlobalState>(
 
       if (!shouldPreserveMedia) {
         activeDownloadsInChat.forEach(([mediaHash, context]) => {
-          if (messageIds.includes(context.originMessageId!)) {
+          if (toDelete.includes(context.originMessageId!)) {
             global = cancelMessageMediaDownload(global, [mediaHash], tabId);
           }
         });
@@ -402,7 +406,7 @@ export function deleteChatMessages<T extends GlobalState>(
       const viewportIds = selectViewportIds(global, chatId, threadId, tabId);
       if (!viewportIds) return;
 
-      const newViewportIds = excludeSortedArray(viewportIds, messageIds);
+      const newViewportIds = excludeSortedArray(viewportIds, toDelete);
       global = replaceTabThreadParam(
         global,
         chatId,
@@ -443,11 +447,11 @@ export function deleteChatMessages<T extends GlobalState>(
     });
   }
 
-  global = removeUnreadReactions({ global, chatId, ids: messageIds });
-  global = removeUnreadMentions({ global, chatId, ids: messageIds });
-  global = removeUnreadPollVotes({ global, chatId, ids: messageIds });
+  global = removeUnreadReactions({ global, chatId, ids: toDelete });
+  global = removeUnreadMentions({ global, chatId, ids: toDelete });
+  global = removeUnreadPollVotes({ global, chatId, ids: toDelete });
 
-  const newById = omit(byId, messageIds);
+  const newById = omit(byId, toDelete);
   global = replaceChatMessages(global, chatId, newById);
 
   return global;

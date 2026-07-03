@@ -57,6 +57,7 @@ type OwnProps = {
   theme: ThemeKey;
   story?: ApiTypeStory;
   shouldWarnAboutFiles?: boolean;
+  shouldBlockDangerousFiles?: boolean;
   autoLoadFileMaxSizeMb?: number;
   lastPlaybackTimestamp?: number;
   observeIntersectionForLoading?: ObserveFn;
@@ -83,6 +84,7 @@ const WebPage = ({
   theme,
   backgroundEmojiId,
   shouldWarnAboutFiles,
+  shouldBlockDangerousFiles,
   autoLoadFileMaxSizeMb,
   lastPlaybackTimestamp,
   observeIntersectionForLoading,
@@ -317,6 +319,7 @@ const WebPage = ({
             onCancelUpload={onCancelMediaTransfer}
             isDownloading={isDownloading}
             shouldWarnAboutFiles={shouldWarnAboutFiles}
+            shouldBlockDangerousFiles={shouldBlockDangerousFiles}
           />
         )}
         {stickers && (
