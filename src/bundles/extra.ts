@@ -124,3 +124,5 @@ export { default as TwoFaCheckModal } from '../components/modals/twoFaCheck/TwoF
 export { default as QuickChatPickerModal } from '../components/modals/quickChatPicker/QuickChatPickerModal';
 export { default as CocoonModal } from '../components/modals/cocoon/CocoonModal';
 export { default as PerChatLockModal } from '../components/modals/perChatLock/PerChatLockModal';
+export { default as ChatLockMasterModal } from '../components/modals/chatLock/ChatLockMasterModal';
+export { default as ChatLockRecoveryModal } from '../components/modals/chatLock/ChatLockRecoveryModal';

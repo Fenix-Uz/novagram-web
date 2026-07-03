@@ -101,6 +101,16 @@ export function updatePerChatLockId<T extends GlobalState>(
   };
 }
 
+export function clearAllPerChatLocks<T extends GlobalState>(global: T): T {
+  return {
+    ...global,
+    chats: {
+      ...global.chats,
+      perChatLockIds: {},
+    },
+  };
+}
+
 export function addNotifyException<T extends GlobalState>(
   global: T, id: string, notifyException: ApiPeerNotifySettings,
 ): T {

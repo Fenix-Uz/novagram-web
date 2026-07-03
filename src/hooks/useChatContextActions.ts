@@ -7,7 +7,9 @@ import { type ApiChat, type ApiUser, MAIN_THREAD_ID } from '../api/types';
 
 import { SERVICE_NOTIFICATIONS_USER_ID } from '../config';
 import { getCanDeleteChat, isChatArchived, isChatChannel, isChatGroup } from '../global/helpers';
-import { selectHasPasscode, selectIsChatLocked, selectShouldStorePerChatLocks } from '../global/selectors';
+import {
+  selectHasPasscode, selectIsChatLocked, selectIsChatLockMasterEnabled, selectShouldStorePerChatLocks,
+} from '../global/selectors';
 import { selectThreadReadState } from '../global/selectors/threads';
 import { IS_TAURI } from '../util/browser/globalEnvironment';
 import { IS_OPEN_IN_NEW_TAB_SUPPORTED } from '../util/browser/windowEnvironment';
@@ -80,7 +82,7 @@ const useChatContextActions = ({
   const chatReadState = useSelector(chatReadStateSelector);
 
   const isPerChatLockAvailableSelector = useCallback((global: GlobalState) => (
-    selectShouldStorePerChatLocks(global) && selectHasPasscode(global)
+    selectShouldStorePerChatLocks(global) && selectHasPasscode(global) && selectIsChatLockMasterEnabled(global)
   ), []);
   const isPerChatLockAvailable = useSelector(isPerChatLockAvailableSelector);
 

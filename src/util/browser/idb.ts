@@ -67,3 +67,6 @@ class IdbStore {
 
 export const MAIN_IDB_STORE = new IdbStore('tt-data');
 export const PASSCODE_IDB_STORE = new IdbStore('tt-passcode');
+// Isolated store for the Chat Lock master credential, kept separate from the app passcode
+// the same way iOS keeps the master in its own keychain service
+export const CHAT_LOCK_IDB_STORE = new IdbStore('tt-chat-lock');

@@ -34,6 +34,7 @@ import './ui/payments';
 import './ui/calls';
 import './ui/mediaViewer';
 import './ui/passcode';
+import './ui/chatLock';
 import './ui/stars';
 import './ui/reactions';
 import './ui/stories';

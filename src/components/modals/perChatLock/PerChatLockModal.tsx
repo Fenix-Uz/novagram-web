@@ -5,7 +5,7 @@ import type { ApiPeer } from '../../../api/types';
 import type { TabState } from '../../../global/types';
 
 import { getPeerTitle } from '../../../global/helpers/peers';
-import { selectPeer } from '../../../global/selectors';
+import { selectIsChatLockMasterEnabled, selectPeer } from '../../../global/selectors';
 import { verifyPasscode } from '../../../util/passcode';
 
 import useTimeout from '../../../hooks/schedulers/useTimeout';
@@ -24,11 +24,13 @@ export type OwnProps = {
 type StateProps = {
   peer?: ApiPeer;
   timeoutUntil?: number;
+  isMasterEnabled: boolean;
 };
 
-const PerChatLockModal = ({ modal, peer, timeoutUntil }: OwnProps & StateProps) => {
+const PerChatLockModal = ({ modal, peer, timeoutUntil, isMasterEnabled }: OwnProps & StateProps) => {
   const {
     confirmPerChatLockUnlock, closePerChatLockModal, logInvalidUnlockAttempt, resetInvalidUnlockAttempts,
+    openChatLockRecoveryModal,
   } = getActions();
 
   const lang = useLang();
@@ -64,6 +66,14 @@ const PerChatLockModal = ({ modal, peer, timeoutUntil }: OwnProps & StateProps) 
     });
   });
 
+  const handleForgot = useLastCallback(() => {
+    if (!chatId) return;
+
+    closePerChatLockModal();
+    // Forward the pending navigation so the recovery detour still lands on the deep-linked thread
+    openChatLockRecoveryModal({ chatId, reopen: modal?.reopen });
+  });
+
   const handleClose = useLastCallback(() => {
     setError(undefined);
     setIsPasscodeVisible(false);
@@ -90,6 +100,11 @@ const PerChatLockModal = ({ modal, peer, timeoutUntil }: OwnProps & StateProps) 
         onChangePasswordVisibility={setIsPasscodeVisible}
         onSubmit={handleSubmit}
       />
+      {isMasterEnabled && (
+        <button type="button" className={styles.forgot} onClick={handleForgot}>
+          {lang('ChatLockForgot')}
+        </button>
+      )}
     </Modal>
   );
 };
@@ -101,6 +116,7 @@ export default memo(withGlobal<OwnProps>(
     return {
       peer,
       timeoutUntil: global.passcode.timeoutUntil,
+      isMasterEnabled: selectIsChatLockMasterEnabled(global),
     };
   },
 )(PerChatLockModal));

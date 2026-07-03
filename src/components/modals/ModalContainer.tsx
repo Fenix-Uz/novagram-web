@@ -21,6 +21,8 @@ import BirthdaySetupModal from './birthday/BirthdaySetupModal.async';
 import BoostModal from './boost/BoostModal.async';
 import ChatInviteModal from './chatInvite/ChatInviteModal.async';
 import ChatlistModal from './chatlist/ChatlistModal.async';
+import ChatLockMasterModal from './chatLock/ChatLockMasterModal.async';
+import ChatLockRecoveryModal from './chatLock/ChatLockRecoveryModal.async';
 import CocoonModal from './cocoon/CocoonModal.async';
 import CollectibleInfoModal from './collectible/CollectibleInfoModal.async';
 import DeleteAccountModal from './deleteAccount/DeleteAccountModal.async';
@@ -167,7 +169,9 @@ type ModalKey = keyof Pick<TabState,
   'editRankModal' |
   'rankModal' |
   'aiTonePreviewModal' |
-  'perChatLockModal'
+  'perChatLockModal' |
+  'chatLockMasterModal' |
+  'chatLockRecoveryModal'
 >;
 type WrappedModalKey = 'pollModal' | 'mapModal' | 'safeLinkModalUrl';
 type LegacyModalKey = Exclude<ModalKey, WrappedModalKey>;
@@ -308,6 +312,8 @@ const LEGACY_MODALS: LegacyModalRegistry = {
   rankModal: RankModal,
   aiTonePreviewModal: AiTonePreviewModal,
   perChatLockModal: PerChatLockModal,
+  chatLockMasterModal: ChatLockMasterModal,
+  chatLockRecoveryModal: ChatLockRecoveryModal,
 };
 const WRAPPED_MODALS: WrappedModalRegistry = {
   pollModal: PollModal,

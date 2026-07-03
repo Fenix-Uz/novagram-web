@@ -824,6 +824,19 @@ export type TabState = {
   // Chats unlocked with the passcode during this session (per tab, not persisted)
   unlockedChatIds?: Record<string, true>;
 
+  // Novagram Chat Lock: master pincode setup/remove modal opened from settings
+  chatLockMasterModal?: {
+    mode: 'setup' | 'remove';
+  };
+  // Novagram Chat Lock: master-pincode recovery modal opened via "Forgot passcode?"
+  chatLockRecoveryModal?: {
+    chatId: string;
+    // Original navigation replayed verbatim after a successful recovery, mirroring `perChatLockModal`
+    reopen?:
+      | { action: 'openChat'; payload: ActionPayloads['openChat'] }
+      | { action: 'openThread'; payload: ActionPayloads['openThread'] };
+  };
+
   chatlistModal?: {
     invite?: ApiChatlistInvite;
     removal?: {

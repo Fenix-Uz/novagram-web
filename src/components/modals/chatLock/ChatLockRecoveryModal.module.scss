@@ -1,0 +1,35 @@
+.peer {
+  margin: 0 0 0.25rem;
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.prompt {
+  margin: 0 0 1rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.resetSection {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 0.0625rem solid var(--color-borders);
+}
+
+.hint {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.resetTitle {
+  margin: 0 0 0.5rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-error);
+}
+
+.resetInfo {
+  margin: 0 0 1rem;
+  color: var(--color-text-secondary);
+}
