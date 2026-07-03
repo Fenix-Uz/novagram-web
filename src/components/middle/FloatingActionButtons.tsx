@@ -4,7 +4,13 @@ import { getActions, withGlobal } from '../../global';
 import type { MessageListType, ThreadId, ThreadReadState } from '../../types';
 import type { IconName } from '../../types/icons';
 
-import { selectChat, selectCurrentMessageList, selectCurrentMiddleSearch } from '../../global/selectors';
+import {
+  selectChat,
+  selectCurrentMessageList,
+  selectCurrentMiddleSearch,
+  selectFirstMessageId,
+  selectShouldShowViewFirstMessage,
+} from '../../global/selectors';
 import { selectThreadReadState } from '../../global/selectors/threads';
 import buildClassName from '../../util/buildClassName';
 
@@ -26,6 +32,8 @@ type StateProps = {
   threadId?: ThreadId;
   threadReadState?: ThreadReadState;
   shouldShowCount?: boolean;
+  shouldShowViewFirstMessage?: boolean;
+  chatFirstMessageId?: number;
 };
 
 type UnreadCountButton = {
@@ -47,12 +55,15 @@ const FloatingActionButtons = ({
   withExtraShift,
   threadReadState,
   shouldShowCount,
+  shouldShowViewFirstMessage,
+  chatFirstMessageId,
 }: OwnProps & StateProps) => {
   const {
     focusNextPollVote,
     focusNextReply,
     focusNextReaction,
     focusNextMention,
+    focusMessage,
     loadUnreadPollVotes,
     loadUnreadReactions,
     readAllMentions,
@@ -110,6 +121,11 @@ const FloatingActionButtons = ({
       loadUnreadMentions({ chatId, threadId });
     }
   }, [chatId, threadId, hasUnreadMentions, unreadMentions?.length]);
+
+  const handleJumpToFirstMessage = useLastCallback(() => {
+    if (!chatId || chatFirstMessageId === undefined) return;
+    focusMessage({ chatId, threadId, messageId: chatFirstMessageId });
+  });
 
   const handleScrollDownClick = useLastCallback(() => {
     if (!withScrollDown) {
@@ -198,6 +214,14 @@ const FloatingActionButtons = ({
 
   return (
     <div ref={elementRef} className={fabClassName}>
+      {shouldShowViewFirstMessage && chatFirstMessageId !== undefined && (
+        <ScrollDownButton
+          icon="up"
+          ariaLabelLang="AccDescrJumpToFirst"
+          onClick={handleJumpToFirstMessage}
+          className={styles.firstMessageButton}
+        />
+      )}
       {unreadCountButtons.map((button) => (
         <ScrollDownButton
           key={button.icon}
@@ -231,6 +255,8 @@ export default memo(withGlobal<OwnProps>(
         shouldShowCount: undefined,
         threadId: undefined,
         threadReadState: undefined,
+        shouldShowViewFirstMessage: undefined,
+        chatFirstMessageId: undefined,
       };
     }
 
@@ -246,6 +272,8 @@ export default memo(withGlobal<OwnProps>(
       threadId,
       threadReadState: selectThreadReadState(global, chatId, threadId),
       shouldShowCount,
+      shouldShowViewFirstMessage: selectShouldShowViewFirstMessage(global),
+      chatFirstMessageId: selectFirstMessageId(global, chatId, threadId),
     };
   },
 )(FloatingActionButtons));
