@@ -6,6 +6,7 @@ import { requestMutation } from '../lib/fasterdom/fasterdom';
 import themeColors from '../styles/themes.json';
 import { animate } from './animation';
 import { convertSrgbChannel } from './colors.ts';
+import { applyWhiteThemeAccent, getWhiteThemeAccentColor } from './theme';
 
 let isInitialized = false;
 
@@ -76,12 +77,12 @@ const switchTheme = (theme: ThemeKey, withAnimation: boolean) => {
       animate(() => {
         const t = Math.min((Date.now() - startAt) / DURATION_MS, 1);
 
-        applyColorAnimationStep(startIndex, endIndex, transition(t));
+        applyColorAnimationStep(startIndex, endIndex, transition(t), !isDarkTheme);
 
         return t < 1;
       }, requestMutation);
     } else {
-      applyColorAnimationStep(startIndex, endIndex);
+      applyColorAnimationStep(startIndex, endIndex, 1, !isDarkTheme);
     }
   });
 };
@@ -90,7 +91,9 @@ function transition(t: number) {
   return 1 - ((1 - t) ** 3.5);
 }
 
-function applyColorAnimationStep(startIndex: number, endIndex: number, interpolationRatio: number = 1) {
+function applyColorAnimationStep(
+  startIndex: number, endIndex: number, interpolationRatio: number = 1, isLightTheme: boolean = true,
+) {
   colors.forEach(({ property, colors: propertyColors }) => {
     const color = propertyColors[startIndex].mix(propertyColors[endIndex], interpolationRatio, { space: 'srgb' });
     const [r, g, b] = color.coords.map(convertSrgbChannel);
@@ -101,6 +104,9 @@ function applyColorAnimationStep(startIndex: number, endIndex: number, interpola
       document.documentElement.style.setProperty(`${property}-rgb`, `${r},${g},${b}`);
     }
   });
+
+  // Re-apply accent for light theme; clear it for dark so the accent never bleeds into dark defaults
+  applyWhiteThemeAccent(isLightTheme ? getWhiteThemeAccentColor() : undefined);
 }
 
 export default switchTheme;

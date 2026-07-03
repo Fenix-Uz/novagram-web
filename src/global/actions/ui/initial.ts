@@ -20,6 +20,7 @@ import { applyPerformanceSettings } from '../../../util/perfomanceSettings';
 import { hasStoredSession, storeSession } from '../../../util/sessions';
 import switchTheme from '../../../util/switchTheme';
 import { getSystemTheme, setSystemThemeChangeCallback } from '../../../util/systemTheme';
+import { applyWhiteThemeAccent } from '../../../util/theme';
 import { startWebsync, stopWebsync } from '../../../util/websync';
 import { callApi } from '../../../api/gramjs';
 import { clearCaching, setupCaching } from '../../cache';
@@ -33,6 +34,7 @@ import {
   selectSettingsKeys,
   selectTabState,
   selectTheme,
+  selectWhiteThemeAccentColor,
 } from '../../selectors';
 import { selectSharedSettings } from '../../selectors/sharedState';
 import { destroySharedStatePort, initSharedState } from '../../shared/sharedStateConnector';
@@ -183,6 +185,9 @@ addCallback((global: GlobalState) => {
     if (IS_ELECTRON) { // Legacy, pretend to be Tauri
       document.body.classList.add('is-tauri');
     }
+
+    // Seed the accent module var so switchTheme's requestMutation inherits the correct color on boot
+    applyWhiteThemeAccent(selectWhiteThemeAccentColor(global));
   });
 
   const canAnimate = selectCanAnimateInterface(global);

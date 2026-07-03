@@ -11,7 +11,7 @@ import { setTimeFormat as setLocalizedTimeFormat } from '../../../util/localizat
 import { oldSetLanguage, setTimeFormat as setLegacyTimeFormat } from '../../../util/oldLangProvider';
 import { applyPerformanceSettings } from '../../../util/perfomanceSettings';
 import switchTheme from '../../../util/switchTheme';
-import { updatePeerColors } from '../../../util/theme';
+import { applyWhiteThemeAccent, updatePeerColors } from '../../../util/theme';
 import { callApi, setShouldEnableDebugLog } from '../../../api/gramjs';
 import { addTabStateResetterAction } from '../../helpers/meta';
 import {
@@ -57,6 +57,11 @@ addCallback((global: GlobalState) => {
 
   if (sharedSettings.language !== oldSharedSettings.language) {
     oldSetLanguage(sharedSettings.language as LangCode);
+  }
+
+  const accentColor = global.settings.byKey.whiteThemeAccentColor;
+  if (accentColor !== oldGlobal?.settings.byKey.whiteThemeAccentColor) {
+    requestMutation(() => applyWhiteThemeAccent(accentColor));
   }
 
   if (sharedSettings.timeFormat !== oldSharedSettings.timeFormat) {

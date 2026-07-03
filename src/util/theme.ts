@@ -1,6 +1,7 @@
 import type { ApiPeerColors } from '../api/types';
 
 import { PEER_COLOR_BG_ACTIVE_OPACITY, PEER_COLOR_BG_OPACITY, PEER_COLOR_GRADIENT_STEP } from '../config';
+import { buildColorFromHex } from './colors.ts';
 import { fastRaf } from './schedulers';
 
 const GENERAL_VARIABLES = new Map<string, string>();
@@ -99,6 +100,41 @@ export function generateColorVariations(baseColor: string) {
     bg: `${baseColor}${PEER_COLOR_BG_OPACITY}`,
     bgActive: `${baseColor}${PEER_COLOR_BG_ACTIVE_OPACITY}`,
   };
+}
+
+// Shade factor: how much to darken the primary color to produce its shade variant
+const PRIMARY_SHADE_FACTOR = 0.94;
+
+let currentWhiteThemeAccentColor: string | undefined;
+
+export function getWhiteThemeAccentColor(): string | undefined {
+  return currentWhiteThemeAccentColor;
+}
+
+export function applyWhiteThemeAccent(hex: string | undefined): void {
+  currentWhiteThemeAccentColor = hex;
+
+  if (!hex) {
+    document.documentElement.style.removeProperty('--color-primary');
+    document.documentElement.style.removeProperty('--color-primary-opacity');
+    document.documentElement.style.removeProperty('--color-primary-opacity-hover');
+    document.documentElement.style.removeProperty('--color-primary-tint');
+    document.documentElement.style.removeProperty('--color-primary-shade');
+    return;
+  }
+
+  const baseHex = hex.replace('#', '');
+  const color = buildColorFromHex(hex);
+  // Darken by 6% in sRGB channel space to produce the shade variant
+  const shadeHex = color.coords.map((c) => (
+    Math.round((c || 0) * 255 * PRIMARY_SHADE_FACTOR).toString(16).padStart(2, '0')
+  )).join('');
+
+  document.documentElement.style.setProperty('--color-primary', hex);
+  document.documentElement.style.setProperty('--color-primary-opacity', `#${baseHex}1E`);
+  document.documentElement.style.setProperty('--color-primary-opacity-hover', `#${baseHex}40`);
+  document.documentElement.style.setProperty('--color-primary-tint', `#${baseHex}1A`);
+  document.documentElement.style.setProperty('--color-primary-shade', `#${shadeHex}`);
 }
 
 export function generatePeerColorGradient(colors: string[]) {
