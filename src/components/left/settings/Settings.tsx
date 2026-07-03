@@ -32,6 +32,7 @@ import SettingsHeader from './SettingsHeader';
 import SettingsLanguage from './SettingsLanguage';
 import SettingsMain from './SettingsMain';
 import SettingsNotifications from './SettingsNotifications';
+import SettingsNovagramBots from './SettingsNovagramBots';
 import SettingsNovagramPro from './SettingsNovagramPro';
 import SettingsPasskeys from './SettingsPasskeys';
 import SettingsPerformance from './SettingsPerformance';
@@ -41,6 +42,7 @@ import SettingsPrivacyVisibility from './SettingsPrivacyVisibility';
 import SettingsPrivacyVisibilityExceptionList from './SettingsPrivacyVisibilityExceptionList';
 import SettingsQuickReaction from './SettingsQuickReaction';
 import SettingsStickers from './SettingsStickers';
+import SettingsSttLanguage from './SettingsSttLanguage';
 import SettingsTwoFa from './twoFa/SettingsTwoFa';
 
 import './Settings.scss';
@@ -294,6 +296,14 @@ const Settings: FC<OwnProps> = ({
       case SettingsScreens.Analytics:
         return (
           <NovagramAnalytics isActive={isScreenActive} onReset={handleReset} />
+        );
+      case SettingsScreens.NovagramBots:
+        return (
+          <SettingsNovagramBots isActive={isScreenActive} onReset={handleReset} />
+        );
+      case SettingsScreens.NovagramSttLanguage:
+        return (
+          <SettingsSttLanguage isActive={isScreenActive} onReset={handleReset} />
         );
       case SettingsScreens.Privacy:
         return (

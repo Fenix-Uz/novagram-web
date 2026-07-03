@@ -26,3 +26,36 @@
   font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
+
+.accentColorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+}
+
+.accentColorInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-inline-end: 1rem;
+}
+
+.accentColorLabel {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.accentColorPicker {
+  cursor: pointer;
+
+  flex-shrink: 0;
+
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+
+  background: none;
+}

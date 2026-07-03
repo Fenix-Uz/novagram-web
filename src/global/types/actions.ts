@@ -969,6 +969,20 @@ export interface ActionPayloads {
   confirmPerChatLockUnlock: {
     chatId: string;
   } & WithTabId;
+
+  setupChatLockMaster: {
+    code: string;
+  } & WithTabId;
+  removeChatLockMaster: WithTabId | undefined;
+  resetChatLock: WithTabId | undefined;
+  confirmChatLockRecovery: {
+    chatId: string;
+  } & WithTabId;
+  openChatLockMasterModal: NonNullable<TabState['chatLockMasterModal']> & WithTabId;
+  closeChatLockMasterModal: WithTabId | undefined;
+  openChatLockRecoveryModal: NonNullable<TabState['chatLockRecoveryModal']> & WithTabId;
+  closeChatLockRecoveryModal: WithTabId | undefined;
+
   openInstantView: {
     webPageId: string;
   } & WithTabId;
@@ -1138,7 +1152,6 @@ export interface ActionPayloads {
   setInstallPrompt: { canInstall: boolean } & WithTabId;
   openLimitReachedModal: { limit: ApiLimitTypeWithModal } & WithTabId;
   closeLimitReachedModal: WithTabId | undefined;
-  checkAppVersion: undefined;
   setGlobalSearchClosing: ({
     isClosing?: boolean;
   } & WithTabId) | undefined;
@@ -1613,6 +1626,13 @@ export interface ActionPayloads {
     toLanguageCode?: string;
     tone?: TranslationTone;
   };
+  sendTranslatedMessage: {
+    messageList: MessageList;
+    text: string;
+    entities?: ApiMessageEntity[];
+    isSilent?: boolean;
+    scheduledAt?: number;
+  } & WithTabId;
   summarizeMessage: {
     chatId: string;
     id: number;

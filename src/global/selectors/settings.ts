@@ -57,6 +57,10 @@ export function selectShouldStorePerChatLocks<T extends GlobalState>(global: T) 
   return Boolean(global.settings.byKey.shouldStorePerChatLocks);
 }
 
+export function selectIsChatLockMasterEnabled<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.isChatLockMasterEnabled);
+}
+
 export function selectIsChatLocked<T extends GlobalState>(global: T, chatId: string) {
   return Boolean(global.chats.perChatLockIds[chatId]);
 }
@@ -65,11 +69,13 @@ export function selectHasPasscode<T extends GlobalState>(global: T) {
   return Boolean(global.passcode.hasPasscode);
 }
 
-// Per-chat lock is active only when the feature is enabled and an app passcode exists to verify against
+// Per-chat lock is active only when the feature is enabled, an app passcode exists to verify
+// against, and the Chat Lock master credential is set (the master gates the whole feature)
 export function selectShouldPromptPerChatLock<T extends GlobalState>(
   global: T, chatId: string, ...[tabId = getCurrentTabId()]: TabArgs<T>
 ) {
-  if (!selectShouldStorePerChatLocks(global) || !selectHasPasscode(global)) {
+  if (!selectShouldStorePerChatLocks(global) || !selectHasPasscode(global)
+    || !selectIsChatLockMasterEnabled(global)) {
     return false;
   }
 
@@ -106,4 +112,68 @@ export function selectSettingsKeys<T extends GlobalState>(global: T) {
 
 export function selectTimezones<T extends GlobalState>(global: T) {
   return global.timezones?.byId;
+}
+
+export function selectShouldShowDeletedMessages<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.shouldShowDeletedMessages);
+}
+
+export function selectShouldShowViewFirstMessage<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.shouldShowViewFirstMessage);
+}
+
+export function selectShouldHideFolders<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.shouldHideFolders);
+}
+
+export function selectShouldShowStories<T extends GlobalState>(global: T) {
+  return global.settings.byKey.shouldShowStories !== false;
+}
+
+export function selectShouldShowMutualContactSymbol<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.shouldShowMutualContactSymbol);
+}
+
+export function selectTextStyle<T extends GlobalState>(global: T) {
+  return global.settings.byKey.textStyle;
+}
+
+export function selectAutoTextEnabled<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.autoTextEnabled);
+}
+
+export function selectAutoTextContent<T extends GlobalState>(global: T) {
+  return global.settings.byKey.autoTextContent ?? '';
+}
+
+export function selectAutoTranslateEnabled<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.autoTranslateEnabled);
+}
+
+export function selectSendTranslateConfirmEnabled<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.sendTranslateConfirmEnabled);
+}
+
+export function selectAutoStickerEnabled<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.autoStickerEnabled);
+}
+
+export function selectShouldBlockDangerousFiles<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.shouldBlockDangerousFiles);
+}
+
+export function selectIsAutoDownloadDisabled<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.isAutoDownloadDisabled);
+}
+
+export function selectShouldConfirmBeforeSend<T extends GlobalState>(global: T) {
+  return Boolean(global.settings.byKey.shouldConfirmBeforeSend);
+}
+
+export function selectSttLanguage<T extends GlobalState>(global: T) {
+  return global.settings.byKey.sttLanguage;
+}
+
+export function selectWhiteThemeAccentColor<T extends GlobalState>(global: T) {
+  return global.settings.byKey.whiteThemeAccentColor;
 }

@@ -97,6 +97,10 @@ const SettingsHeader: FC<OwnProps> = ({
         return <h3>{lang('NovagramPro')}</h3>;
       case SettingsScreens.Analytics:
         return <h3>{lang('NovagramAnalytics')}</h3>;
+      case SettingsScreens.NovagramBots:
+        return <h3>{lang('NovagramBotsTitle')}</h3>;
+      case SettingsScreens.NovagramSttLanguage:
+        return <h3>{lang('SttLanguagePickerTitle')}</h3>;
       case SettingsScreens.Privacy:
         return <h3>{oldLang('PrivacySettings')}</h3>;
       case SettingsScreens.Language:

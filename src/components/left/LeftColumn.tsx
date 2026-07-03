@@ -55,7 +55,6 @@ type StateProps = {
   hasPasscode?: boolean;
   nextFoldersAction?: ReducerAction<FoldersActions>;
   isChatOpen: boolean;
-  isAppUpdateAvailable?: boolean;
   isForumPanelOpen?: boolean;
   forumPanelChatId?: string;
   isClosingSearch?: boolean;
@@ -93,7 +92,6 @@ function LeftColumn({
   hasPasscode,
   nextFoldersAction,
   isChatOpen,
-  isAppUpdateAvailable,
   isForumPanelOpen,
   forumPanelChatId,
   isClosingSearch,
@@ -195,6 +193,10 @@ function LeftColumn({
         case SettingsScreens.NovagramPro:
         case SettingsScreens.Analytics:
           openSettingsScreen({ screen: SettingsScreens.Main });
+          return;
+
+        case SettingsScreens.NovagramBots:
+          openSettingsScreen({ screen: SettingsScreens.NovagramPro });
           return;
 
         case SettingsScreens.GeneralChatBackground:
@@ -556,7 +558,6 @@ function LeftColumn({
             onSearchQuery={handleSearchQuery}
             onReset={handleReset}
             shouldSkipTransition={shouldSkipHistoryAnimations}
-            isAppUpdateAvailable={isAppUpdateAvailable}
             isForumPanelOpen={isForumPanelOpen}
             onTopicSearch={handleTopicSearch}
             isAccountFrozen={isAccountFrozen}
@@ -605,7 +606,6 @@ export default memo(withGlobal<OwnProps>(
       passcode: {
         hasPasscode,
       },
-      isAppUpdateAvailable,
       archiveSettings,
     } = global;
 
@@ -626,7 +626,6 @@ export default memo(withGlobal<OwnProps>(
       hasPasscode,
       nextFoldersAction,
       isChatOpen,
-      isAppUpdateAvailable,
       isForumPanelOpen,
       forumPanelChatId,
       isClosingSearch: tabState.globalSearch.isClosing,

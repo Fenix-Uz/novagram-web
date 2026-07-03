@@ -115,6 +115,7 @@ export type ForwardTarget = {
 export type ThemeKey = 'light' | 'dark';
 export type AnimationLevel = 0 | 1 | 2;
 export type FoldersPosition = 'top' | 'left';
+export type FolderTabStyle = 'text' | 'icon' | 'both';
 export type PerformanceTypeKey = (
   'pageTransitions' | 'messageSendingAnimations' | 'mediaViewerAnimations'
   | 'messageComposerAnimations' | 'contextMenuAnimations' | 'contextMenuBlur' | 'messageBlur'
@@ -172,8 +173,10 @@ export interface AccountSettings {
   shouldWarnAboutForeignUsers?: boolean;
   shouldStoreMessageEditHistory?: boolean;
   shouldStorePerChatLocks?: boolean;
+  isChatLockMasterEnabled?: boolean;
   shouldTranslateVoiceMessages?: boolean;
   shouldEnableSpeechToText?: boolean;
+  sttLanguage?: string;
   isUnreadReminderEnabled?: boolean;
   unreadReminderMinutes?: number;
   canTranslate: boolean;
@@ -182,6 +185,21 @@ export interface AccountSettings {
   doNotTranslate: string[];
   translationTone?: TranslationTone;
   shouldPaidMessageAutoApprove: boolean;
+  shouldShowDeletedMessages?: boolean;
+  shouldShowViewFirstMessage?: boolean;
+  shouldHideFolders?: boolean;
+  shouldShowStories?: boolean;
+  shouldShowMutualContactSymbol?: boolean;
+  textStyle?: 'bold' | 'italic' | 'code';
+  autoTextEnabled?: boolean;
+  autoTextContent?: string;
+  autoTranslateEnabled?: boolean;
+  sendTranslateConfirmEnabled?: boolean;
+  autoStickerEnabled?: boolean;
+  shouldBlockDangerousFiles?: boolean;
+  isAutoDownloadDisabled?: boolean;
+  shouldConfirmBeforeSend?: boolean;
+  whiteThemeAccentColor?: string;
 }
 
 export type IAnchorPosition = {
@@ -291,6 +309,8 @@ export enum SettingsScreens {
   Passkeys,
   NovagramPro,
   Analytics,
+  NovagramBots,
+  NovagramSttLanguage,
 }
 
 export type StickerSetOrReactionsSetOrRecent = Pick<ApiStickerSet, (
